@@ -1529,8 +1529,8 @@ export function initLanyard3D({ canvas, hintEl, onInteractSound }) {
   const frameView = () => {
     const aspect = view.width / view.height;
     const isMobile = window.innerWidth <= 960;
-    const cardSizeFrac = isMobile ? 0.48 : 0.56;
-    const strapLengthFrac = isMobile ? 0.22 : 0.42;
+    const cardSizeFrac = isMobile ? 0.33 : 0.52;
+    const strapLengthFrac = isMobile ? 0.03 : 0.25;
 
     let viewHeight = layout.height / cardSizeFrac;
     const minimumWidth = layout.width / 0.72;
@@ -1543,13 +1543,13 @@ export function initLanyard3D({ canvas, hintEl, onInteractSound }) {
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
 
-    // Map anchor X to the right hero column on desktop (0.73 like React Bits ANCHORS.right) or center on mobile!
+    // Map anchor X to the anchor marker (centered on mobile, right column on desktop)
     let anchorFrac = isMobile ? 0.5 : 0.73;
-    if (!isMobile && markerEl) {
+    if (markerEl) {
       const heroRect = canvas.getBoundingClientRect();
       const mRect = markerEl.getBoundingClientRect();
       if (heroRect.width > 0) {
-        anchorFrac = clamp((mRect.left + mRect.width * 0.52 - heroRect.left) / heroRect.width, 0.58, 0.82);
+        anchorFrac = clamp((mRect.left + mRect.width * 0.5 - heroRect.left) / heroRect.width, 0.15, 0.85);
       }
     }
 
