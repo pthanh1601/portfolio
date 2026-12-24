@@ -172,9 +172,11 @@ function initTopographicBackground() {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  const BG_COLOR = '#010205';
-  const STROKE_DESKTOP = '#6e6a88';
-  const STROKE_MOBILE = '#7c7896';
+  const BG_DARK = '#010205';
+  const BG_LIGHT = '#f4f6fb';
+  const STROKE_DESKTOP_DARK = '#6e6a88';
+  const STROKE_MOBILE_DARK = '#7c7896';
+  const STROKE_LIGHT = '#64748b';
   const LEVELS = 12;
   const CELL = 18;
   const SPEED = 1.4;
@@ -217,7 +219,15 @@ function initTopographicBackground() {
   const noise = createNoise(7);
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mobileQuery = window.matchMedia('(max-width: 767px)');
-  let strokeColor = mobileQuery.matches ? STROKE_MOBILE : STROKE_DESKTOP;
+  const getThemePalette = () => {
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    return {
+      bg: isLight ? BG_LIGHT : BG_DARK,
+      stroke: isLight ? STROKE_LIGHT : mobileQuery.matches ? STROKE_MOBILE_DARK : STROKE_DESKTOP_DARK,
+      majorAlpha: isLight ? 0.48 : 0.46,
+      minorAlpha: isLight ? 0.28 : 0.28
+    };
+  };
 
   let width = 1;
   let height = 1;
@@ -232,7 +242,7 @@ function initTopographicBackground() {
     const rect = parent ? parent.getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight };
     width = Math.max(1, rect.width);
     height = Math.max(1, rect.height);
-    const scale = Math.min(window.devicePixelRatio || 1, 1.25, Math.sqrt(MAX_PIXELS / (width * height)));
+    const scale = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(MAX_PIXELS / (width * height)));
     canvas.width = Math.max(1, Math.round(width * scale));
     canvas.height = Math.max(1, Math.round(height * scale));
     canvas.style.width = '100%';
@@ -275,18 +285,19 @@ function initTopographicBackground() {
       }
     }
 
+    const pal = getThemePalette();
     ctx.globalAlpha = 1;
-    ctx.fillStyle = BG_COLOR;
+    ctx.fillStyle = pal.bg;
     ctx.fillRect(0, 0, width, height);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    ctx.strokeStyle = strokeColor;
+    ctx.strokeStyle = pal.stroke;
 
     const span = maxVal - minVal;
     for (let level = 1; level < LEVELS; level += 1) {
       const iso = minVal + (span * level) / LEVELS;
       const isMajor = level % 4 === 0;
-      ctx.globalAlpha = isMajor ? 0.46 : 0.28;
+      ctx.globalAlpha = isMajor ? pal.majorAlpha : pal.minorAlpha;
       ctx.lineWidth = isMajor ? 1.25 : 0.9;
       ctx.beginPath();
 
@@ -393,10 +404,13 @@ function initTopographicBackground() {
     if (!document.hidden) start();
   });
 
-  mobileQuery.addEventListener('change', (e) => {
-    strokeColor = e.matches ? STROKE_MOBILE : STROKE_DESKTOP;
+  mobileQuery.addEventListener('change', () => {
     renderFrame(performance.now());
     start();
+  });
+
+  window.addEventListener('portfolio-theme-change', () => {
+    renderFrame(performance.now());
   });
 }
 
@@ -1356,6 +1370,50 @@ function bootApp() {
   const soundBtn = document.getElementById('sound-toggle');
   const iconMuted = document.getElementById('icon-sound-off');
   const iconActive = document.getElementById('icon-sound-on');
+
+  // Theme Toggle (Dark / Light Mode with localStorage + cross-tab sync + zero FOUC)
+  const themeBtn = document.getElementById('theme-toggle');
+  const iconSun = document.getElementById('icon-theme-sun');
+  const iconMoon = document.getElementById('icon-theme-moon');
+  const metaColorScheme = document.querySelector('meta[name="color-scheme"]');
+
+  const applyTheme = (theme, persist = true) => {
+    const isLight = theme === 'light';
+    if (isLight) {
+      document.documentElement.setAttribute('data-theme', 'light');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+    if (metaColorScheme) metaColorScheme.setAttribute('content', isLight ? 'light' : 'dark');
+    if (themeBtn) {
+      themeBtn.setAttribute('aria-pressed', isLight ? 'true' : 'false');
+      themeBtn.setAttribute('aria-label', isLight ? 'Switch to dark mode' : 'Switch to light mode');
+    }
+    if (iconSun && iconMoon) {
+      iconSun.style.display = isLight ? 'none' : 'block';
+      iconMoon.style.display = isLight ? 'block' : 'none';
+    }
+    if (persist) {
+      try {
+        localStorage.setItem('portfolio-theme', isLight ? 'light' : 'dark');
+      } catch (_) {}
+    }
+    window.dispatchEvent(new CustomEvent('portfolio-theme-change', { detail: { theme } }));
+  };
+
+  applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark', false);
+
+  themeBtn?.addEventListener('click', () => {
+    const nextTheme =
+      document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    applyTheme(nextTheme, true);
+  });
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'portfolio-theme') {
+      applyTheme(e.newValue === 'light' ? 'light' : 'dark', false);
+    }
+  });
 
   soundBtn?.addEventListener('click', (e) => {
     e.stopPropagation();

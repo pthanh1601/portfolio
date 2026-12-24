@@ -3,6 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('portfolio-theme');
+          if (saved === 'light') {
+            document.documentElement.setAttribute('data-theme', 'light');
+            var m = document.querySelector('meta[name="color-scheme"]');
+            if (m) m.content = 'light';
+          }
+        } catch (_) {}
+      })();
+    </script>
     <meta
       name="description"
       content="Portfolio of Trinh Phu Thanh — Full-Stack Software Engineer, React & Interactive Web Enthusiast from Saigon University."
@@ -19,7 +32,7 @@
     />
 
     <!-- Main Portfolio Stylesheet -->
-    <link rel="stylesheet" href="assets/css/alfari.css?v=20261224z8" />
+    <link rel="stylesheet" href="assets/css/alfari.css?v=20261224z17" />
 
     <!-- ES Module Import Map for Three.js -->
     <script type="importmap">
@@ -88,6 +101,55 @@
         </nav>
 
         <span class="pill-nav__divider" aria-hidden="true"></span>
+
+        <button
+          type="button"
+          id="theme-toggle"
+          class="sound-btn"
+          aria-pressed="false"
+          aria-label="Switch to light mode"
+          title="Switch light / dark theme"
+        >
+          <!-- Sun Icon (shown in Dark Mode -> click for Light) -->
+          <svg
+            id="icon-theme-sun"
+            width="17"
+            height="17"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path>
+            <path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path>
+            <path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+          <!-- Moon Icon (shown in Light Mode -> click for Dark) -->
+          <svg
+            id="icon-theme-moon"
+            style="display: none"
+            width="17"
+            height="17"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
 
         <button
           type="button"
@@ -1912,6 +1974,6 @@
     </footer>
 
     <!-- Application Entry Module -->
-    <script type="module" src="assets/js/app.js?v=20261224z8"></script>
+    <script type="module" src="assets/js/app.js?v=20261224z17"></script>
   </body>
 </html>

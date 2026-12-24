@@ -3161,3 +3161,570 @@ textarea.form-control {
     font-size: 0.76rem;
   }
 }
+
+/* ==========================================================================
+   Light Mode Theme ([data-theme="light"]) — Editorial Frosted Glass Aesthetic
+   ========================================================================== */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-base: #f4f6fb;
+  --bg-elevated: #ffffff;
+  --bg-card: rgba(255, 255, 255, 0.82);
+  --bg-card-hover: rgba(255, 255, 255, 0.96);
+
+  --border-subtle: rgba(15, 23, 42, 0.1);
+  --border-medium: rgba(15, 23, 42, 0.16);
+  --border-blue: rgba(37, 99, 235, 0.45);
+
+  --text-main: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+}
+
+:root[data-theme="light"] ::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+:root[data-theme="light"] ::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+}
+
+:root[data-theme="light"] .ambient-glow {
+  opacity: 0.32;
+}
+
+/* Liquid Glass Navbar & Pills in Light Mode */
+:root[data-theme="light"] .liquid-surface {
+  background: rgba(255, 255, 255, 0.76);
+  box-shadow:
+    inset 0 0 2px 1px rgba(255, 255, 255, 0.95),
+    0 8px 28px rgba(15, 23, 42, 0.08),
+    0 2px 8px rgba(15, 23, 42, 0.05);
+}
+
+:root[data-theme="light"] .liquid-surface.has-svg-refraction {
+  background: rgba(255, 255, 255, 0.52);
+  box-shadow:
+    0 0 2px 1px rgba(255, 255, 255, 0.9) inset,
+    0 8px 28px rgba(15, 23, 42, 0.09),
+    0 2px 8px rgba(15, 23, 42, 0.05);
+}
+
+:root[data-theme="light"] .liquid-surface::before {
+  background: linear-gradient(
+    148deg,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(15, 23, 42, 0.12) 45%,
+    rgba(37, 99, 235, 0.14) 100%
+  );
+}
+
+:root[data-theme="light"] .pill-nav__link {
+  color: #334155;
+}
+
+:root[data-theme="light"] .pill-nav__link:hover {
+  color: #0f172a;
+}
+
+:root[data-theme="light"] .pill-nav__link:is(:target-current, .target-current) {
+  color: #1d4ed8;
+  background: linear-gradient(155deg, rgba(37, 99, 235, 0.14), rgba(59, 130, 246, 0.08));
+  border-color: rgba(37, 99, 235, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 2px 10px rgba(37, 99, 235, 0.14);
+}
+
+:root[data-theme="light"] .pill-nav__divider {
+  background: rgba(15, 23, 42, 0.14);
+}
+
+:root[data-theme="light"] .sound-btn {
+  color: #334155;
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+:root[data-theme="light"] .sound-btn:hover {
+  color: #0f172a;
+  background: rgba(37, 99, 235, 0.1);
+  border-color: rgba(37, 99, 235, 0.3);
+}
+
+/* Hero & General Typography */
+:root[data-theme="light"] .hero__title-white,
+:root[data-theme="light"] .hero__title-sub,
+:root[data-theme="light"] .section-title,
+:root[data-theme="light"] .about-bio__name,
+:root[data-theme="light"] .contact-panel__title,
+:root[data-theme="light"] .journey-card__title,
+:root[data-theme="light"] .project-card__title,
+:root[data-theme="light"] .music-copy__title-white,
+:root[data-theme="light"] .connect-item__title,
+:root[data-theme="light"] .site-footer strong {
+  color: #0f172a;
+}
+
+:root[data-theme="light"] .hero__desc strong,
+:root[data-theme="light"] .about-bio__text strong {
+  color: #0f172a;
+}
+
+:root[data-theme="light"] .hero__typewriter,
+:root[data-theme="light"] .about-bio__greeting,
+:root[data-theme="light"] .journey-card__org,
+:root[data-theme="light"] .project-link {
+  color: #2563eb;
+}
+
+:root[data-theme="light"] .btn--glass,
+:root[data-theme="light"] .btn--ghost {
+  color: #0f172a;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96), rgba(241, 245, 249, 0.9));
+  border-color: rgba(15, 23, 42, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 6px 18px rgba(15, 23, 42, 0.08);
+}
+
+:root[data-theme="light"] .btn--glass:hover,
+:root[data-theme="light"] .btn--ghost:hover {
+  background: #ffffff;
+  border-color: rgba(37, 99, 235, 0.45);
+  color: #1d4ed8;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 10px 24px rgba(37, 99, 235, 0.16);
+}
+
+:root[data-theme="light"] .social-icon-btn {
+  color: #334155;
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+}
+
+:root[data-theme="light"] .social-icon-btn:hover {
+  color: #1d4ed8;
+  background: #ffffff;
+  border-color: rgba(37, 99, 235, 0.42);
+}
+
+:root[data-theme="light"] .lanyard-hint {
+  color: #334155;
+}
+
+:root[data-theme="light"] .section-badge {
+  background: rgba(37, 99, 235, 0.1);
+  border-color: rgba(37, 99, 235, 0.25);
+  color: #1d4ed8;
+}
+
+/* Glass Cards, About & Contact */
+:root[data-theme="light"] .glass-card,
+:root[data-theme="light"] .journey-card {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.92), rgba(248, 250, 252, 0.86));
+  border-color: rgba(15, 23, 42, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 14px 34px -14px rgba(15, 23, 42, 0.12);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+:root[data-theme="light"] .glass-card::after,
+:root[data-theme="light"] .journey-card::after {
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 0%),
+    rgba(37, 99, 235, 0.09),
+    rgba(139, 92, 246, 0.04) 44%,
+    transparent 70%
+  );
+}
+
+:root[data-theme="light"] .glass-card:hover,
+:root[data-theme="light"] .journey-card:hover {
+  border-color: rgba(37, 99, 235, 0.26);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 16px 36px -14px rgba(37, 99, 235, 0.12);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme="light"] .journey-card:hover {
+    transform: translateY(-4px);
+  }
+}
+
+:root[data-theme="light"] .about-quote {
+  background: rgba(37, 99, 235, 0.07);
+  border-color: rgba(37, 99, 235, 0.22);
+  color: #334155;
+}
+
+:root[data-theme="light"] .about-photo-card {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: 0 20px 44px -16px rgba(15, 23, 42, 0.18);
+}
+
+:root[data-theme="light"] .about-photo-badge {
+  background: rgba(255, 255, 255, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+}
+
+/* Preserve real SVG chromatic Liquid Glass refraction on the photo badge in Light Mode! */
+:root[data-theme="light"] .about-photo-badge.has-svg-refraction {
+  background: rgba(255, 255, 255, 0.34);
+  -webkit-backdrop-filter: var(--lg-filter) saturate(1.3);
+  backdrop-filter: var(--lg-filter) saturate(1.3);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+}
+
+:root[data-theme="light"] .about-photo-badge strong {
+  color: #0f172a;
+  text-shadow: 0 1px 8px rgba(255, 255, 255, 0.95);
+}
+
+:root[data-theme="light"] .about-photo-badge span {
+  color: #1d4ed8;
+  font-weight: 700;
+  text-shadow: 0 1px 8px rgba(255, 255, 255, 0.95);
+}
+
+/* 3 Interactive Glass Folders in Light Mode */
+:root[data-theme="light"] .glass-folder::after {
+  background: rgba(15, 23, 42, 0.16);
+}
+
+:root[data-theme="light"] .glass-folder__back {
+  background: linear-gradient(
+    180deg,
+    rgba(218, 226, 238, 0.86) 0%,
+    rgba(196, 208, 224, 0.78) 55%,
+    rgba(180, 194, 214, 0.88) 100%
+  );
+}
+
+:root[data-theme="light"] .glass-folder__front {
+  background: linear-gradient(
+    172deg,
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(241, 245, 249, 0.42) 48%,
+    rgba(226, 232, 240, 0.84) 100%
+  );
+  -webkit-backdrop-filter: blur(1.5px) saturate(1.2);
+  backdrop-filter: blur(1.5px) saturate(1.2);
+}
+
+:root[data-theme="light"] .glass-folder__front-rim path,
+:root[data-theme="light"] .glass-folder__back-rim path {
+  stroke: rgba(15, 23, 42, 0.16);
+}
+
+:root[data-theme="light"] .glass-folder__count {
+  color: #0f172a;
+}
+
+:root[data-theme="light"] .glass-folder__label {
+  color: #334155;
+}
+
+:root[data-theme="light"] .folder-more-btn {
+  background: rgba(255, 255, 255, 0.86);
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #0f172a;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1);
+}
+
+:root[data-theme="light"] .folder-menu {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.14);
+}
+
+:root[data-theme="light"] .folder-menu__item {
+  color: #1e293b;
+}
+
+:root[data-theme="light"] .folder-menu__item:hover {
+  background: rgba(37, 99, 235, 0.1);
+  color: #1d4ed8;
+}
+
+/* Music Showcase in Light Mode */
+:root[data-theme="light"] .music-showcase {
+  background:
+    radial-gradient(circle at 14% 25%, rgba(37, 99, 235, 0.12) 0%, transparent 52%),
+    linear-gradient(125deg, #eef4ff 0%, #f8fafc 55%, #ffffff 100%);
+  border-color: rgba(37, 99, 235, 0.18);
+  box-shadow: 0 20px 44px -18px rgba(15, 23, 42, 0.12);
+}
+
+:root[data-theme="light"] .music-copy__desc {
+  color: #475569;
+}
+
+:root[data-theme="light"] .music-spotify-btn {
+  background: #ffffff;
+  border-color: rgba(37, 99, 235, 0.25);
+  color: #0f172a;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+}
+
+:root[data-theme="light"] .music-spotify-btn:hover {
+  border-color: rgba(37, 99, 235, 0.55);
+  color: #1d4ed8;
+}
+
+:root[data-theme="light"] .spotify-shell {
+  background: rgba(15, 23, 42, 0.06);
+  border-color: rgba(15, 23, 42, 0.1);
+  box-shadow: 0 16px 36px -14px rgba(15, 23, 42, 0.18);
+}
+
+/* Portfolio Tabs, Project Cards & Tech Stack in Light Mode */
+:root[data-theme="light"] .tab-btn {
+  color: #475569;
+}
+
+:root[data-theme="light"] .tab-btn:hover {
+  color: #0f172a;
+}
+
+:root[data-theme="light"] .tab-btn[aria-selected="true"] {
+  color: #ffffff;
+}
+
+:root[data-theme="light"] .project-card {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(248, 250, 252, 0.94));
+  border-color: rgba(15, 23, 42, 0.1);
+  box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.12);
+}
+
+:root[data-theme="light"] .project-card::after {
+  background: linear-gradient(
+    135deg,
+    transparent 44%,
+    rgba(59, 130, 246, 0.12) 47%,
+    rgba(59, 130, 246, 0.28) 50%,
+    rgba(59, 130, 246, 0.12) 53%,
+    transparent 56%
+  );
+}
+
+:root[data-theme="light"] .project-card__date {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(37, 99, 235, 0.24);
+  color: #1d4ed8;
+}
+
+:root[data-theme="light"] .project-card:hover {
+  border-color: rgba(37, 99, 235, 0.35);
+  box-shadow: 0 18px 40px -12px rgba(37, 99, 235, 0.16);
+}
+
+:root[data-theme="light"] .project-card__footer {
+  border-top-color: rgba(15, 23, 42, 0.08);
+}
+
+:root[data-theme="light"] .tech-pill,
+:root[data-theme="light"] .journey-card__period {
+  background: rgba(37, 99, 235, 0.1);
+  border-color: rgba(37, 99, 235, 0.22);
+  color: #1d4ed8;
+}
+
+:root[data-theme="light"] .details-btn {
+  background: rgba(15, 23, 42, 0.05);
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #0f172a;
+}
+
+:root[data-theme="light"] .details-btn:hover {
+  background: rgba(37, 99, 235, 0.1);
+  border-color: rgba(37, 99, 235, 0.35);
+  color: #1d4ed8;
+}
+
+:root[data-theme="light"] .tech-card {
+  --card-bg: rgba(255, 255, 255, 0.96);
+  --glow-padding: 34px;
+  --cone-spread: 28;
+  --glow-color: rgba(255, 255, 255, 1);
+  --glow-color-60: rgba(96, 165, 250, 0.95);
+  --glow-color-50: rgba(59, 130, 246, 0.78);
+  --glow-color-40: rgba(129, 140, 248, 0.56);
+  --glow-color-30: rgba(96, 165, 250, 0.38);
+  --glow-color-20: rgba(167, 139, 250, 0.24);
+  --glow-color-10: rgba(96, 165, 250, 0.14);
+  --gradient-one: radial-gradient(at 80% 55%, #3b82f6 0px, transparent 50%);
+  --gradient-two: radial-gradient(at 69% 34%, #ec4899 0px, transparent 50%);
+  --gradient-three: radial-gradient(at 8% 6%, #0ea5e9 0px, transparent 50%);
+  --gradient-four: radial-gradient(at 41% 38%, #8b5cf6 0px, transparent 50%);
+  --gradient-five: radial-gradient(at 86% 85%, #3b82f6 0px, transparent 50%);
+  --gradient-six: radial-gradient(at 82% 18%, #38bdf8 0px, transparent 50%);
+  --gradient-seven: radial-gradient(at 51% 4%, #a78bfa 0px, transparent 50%);
+  --gradient-base: linear-gradient(#3b82f6 0 100%);
+  border-color: rgba(15, 23, 42, 0.09);
+  box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.09);
+}
+
+:root[data-theme="light"] .tech-card::before {
+  border-width: 2px;
+}
+
+:root[data-theme="light"] .tech-card::after {
+  mix-blend-mode: multiply;
+  opacity: calc(0.07 * var(--color-opacity, 0.9));
+}
+
+:root[data-theme="light"] .tech-card > .edge-light {
+  mix-blend-mode: normal;
+  -webkit-mask-image: conic-gradient(
+    from var(--cursor-angle) at center,
+    #000 7%,
+    transparent 22%,
+    transparent 78%,
+    #000 93%
+  );
+  mask-image: conic-gradient(
+    from var(--cursor-angle) at center,
+    #000 7%,
+    transparent 22%,
+    transparent 78%,
+    #000 93%
+  );
+}
+
+:root[data-theme="light"] .tech-card__name {
+  color: #1e293b;
+}
+
+/* Keep GitHub & Vercel dark crisp on white light-mode cards */
+:root[data-theme="light"] .tech-card__logo.is-light {
+  filter: none;
+}
+
+:root[data-theme="light"] .tech-card:hover .tech-card__logo.is-light {
+  filter: drop-shadow(0 4px 12px rgba(15, 23, 42, 0.2));
+}
+
+/* Project Detail Full-Screen Page in Light Mode */
+:root[data-theme="light"] .project-detail-page {
+  color: #0f172a;
+  background:
+    radial-gradient(at 12% 44%, rgba(59, 130, 246, 0.12), transparent 46%),
+    radial-gradient(at 92% 8%, rgba(168, 85, 247, 0.1), transparent 40%),
+    #f5f7fc;
+}
+
+:root[data-theme="light"] .project-detail-page::backdrop {
+  background: #f5f7fc;
+}
+
+:root[data-theme="light"] .project-detail-back {
+  color: #0f172a;
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+:root[data-theme="light"] .project-detail-back:hover {
+  background: #ffffff;
+  border-color: rgba(37, 99, 235, 0.4);
+}
+
+:root[data-theme="light"] .project-detail-crumb-current,
+:root[data-theme="light"] .project-detail-title,
+:root[data-theme="light"] .project-detail-tech h2 {
+  color: #0f172a;
+}
+
+:root[data-theme="light"] .project-detail-description,
+:root[data-theme="light"] .project-detail-features li {
+  color: #475569;
+}
+
+:root[data-theme="light"] .project-detail-tech-chip {
+  background-color: rgba(255, 255, 255, 0.88);
+  background-image: radial-gradient(
+    200px 200px at var(--tech-glow-x, -1000px) var(--tech-glow-y, -1000px),
+    hsl(var(--tech-glow-hue, 210) 92% 52% / 0.16),
+    transparent 100%
+  );
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #1e293b;
+}
+
+:root[data-theme="light"] .project-detail-tech-chip::before {
+  background: radial-gradient(
+    200px 200px at var(--tech-glow-x, -1000px) var(--tech-glow-y, -1000px),
+    hsl(var(--tech-glow-hue, 210) 92% 48% / 0.95),
+    transparent 100%
+  ) fixed;
+}
+
+:root[data-theme="light"] .project-detail-tech-chip:hover {
+  color: #0f172a;
+  --tech-chip-border: rgba(37, 99, 235, 0.45);
+}
+
+:root[data-theme="light"] .project-detail-preview-glow {
+  --card-bg: #ffffff;
+  --glow-color: rgba(37, 99, 235, 0.92);
+  --glow-color-50: rgba(59, 130, 246, 0.65);
+  --glow-color-30: rgba(99, 102, 241, 0.42);
+  --glow-color-10: rgba(139, 92, 246, 0.2);
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: 0 24px 60px -18px rgba(15, 23, 42, 0.18);
+}
+
+:root[data-theme="light"] .project-detail-preview-glow > .edge-light {
+  mix-blend-mode: normal;
+}
+
+:root[data-theme="light"] .project-detail-preview-glow > .border-glow-inner {
+  background: #ffffff;
+}
+
+/* Contact Form & Visitor Notes in Light Mode */
+:root[data-theme="light"] .form-field label {
+  color: #1e293b;
+}
+
+:root[data-theme="light"] .form-control {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(15, 23, 42, 0.15);
+  color: #0f172a;
+}
+
+:root[data-theme="light"] .form-control::placeholder {
+  color: #94a3b8;
+}
+
+:root[data-theme="light"] .connect-item,
+:root[data-theme="light"] .guest-note {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
+:root[data-theme="light"] .connect-item:hover {
+  background: #ffffff;
+  border-color: rgba(37, 99, 235, 0.38);
+}
+
+:root[data-theme="light"] .connect-item__icon {
+  background: rgba(37, 99, 235, 0.1);
+  color: #2563eb;
+}
+
+:root[data-theme="light"] .guest-note__author {
+  color: #0f172a;
+}
+
+:root[data-theme="light"] .guest-note__body {
+  color: #475569;
+}
+
+:root[data-theme="light"] .site-footer {
+  border-top-color: rgba(15, 23, 42, 0.09);
+}
