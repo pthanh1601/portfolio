@@ -174,11 +174,10 @@ function initTopographicBackground() {
   const BG_COLOR = '#010205';
   const STROKE_DESKTOP = '#6e6a88';
   const STROKE_MOBILE = '#7c7896';
-  const LEVELS = 13;
-  const CELL = 16;
+  const LEVELS = 12;
+  const CELL = 18;
   const SPEED = 1.4;
-  const MAX_PIXELS = 4e6;
-  const FRAME_INTERVAL = 1000 / 24; // 24fps smooth contour drift — cuts GPU/SVG-backdrop recomposites by 60%
+  const MAX_PIXELS = 3e6;
 
   // Exact seeded Park-Miller PRNG + smoothstep 2D value noise from alfari.my.id
   function createNoise(seed = 7) {
@@ -225,9 +224,6 @@ function initTopographicBackground() {
   let rows = 0;
   let grid = new Float32Array(0);
   let rafId = 0;
-  let lastDraw = 0;
-  let isScrolling = false;
-  let scrollTimer = 0;
   const startTime = performance.now();
 
   function resize() {
@@ -235,7 +231,7 @@ function initTopographicBackground() {
     const rect = parent ? parent.getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight };
     width = Math.max(1, rect.width);
     height = Math.max(1, rect.height);
-    const scale = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(MAX_PIXELS / (width * height)));
+    const scale = Math.min(window.devicePixelRatio || 1, 1.25, Math.sqrt(MAX_PIXELS / (width * height)));
     canvas.width = Math.max(1, Math.round(width * scale));
     canvas.height = Math.max(1, Math.round(height * scale));
     canvas.style.width = '100%';
@@ -250,19 +246,28 @@ function initTopographicBackground() {
     const t = (reducedMotion ? 30 : (now - startTime) / 1000) * SPEED;
     let minVal = Infinity;
     let maxVal = -Infinity;
+    const invW = 0.26 / width;
+    const invH = 0.2 / height;
+    const t1x = t * 0.016;
+    const t1y = -t * 0.011;
+    const t2x = -t * 0.016;
+    const t3y = t * 0.022;
 
     for (let r = 0; r < rows; r += 1) {
       const y = r * CELL;
+      const slopeY = y * invH;
+      const y1 = y * 0.00185 + t1y;
+      const y2 = y * 0.0041 + 40;
+      const y3 = y * 0.0078 + t3y;
       const rowOffset = r * cols;
       for (let c = 0; c < cols; c += 1) {
         const x = c * CELL;
-        // Balanced diagonal tilt: keeps waves organic & sculptural with only occasional wide loops
-        const slope = (x / width) * 0.26 + (y / height) * 0.2;
         const val =
-          slope +
-          noise(x * 0.00185 + t * 0.016, y * 0.00185 - t * 0.011) * 0.68 +
-          noise(x * 0.0041 - t * 0.016, y * 0.0041 + 40) * 0.24 +
-          noise(x * 0.0078, y * 0.0078 + t * 0.022) * 0.06;
+          x * invW +
+          slopeY +
+          noise(x * 0.00185 + t1x, y1) * 0.68 +
+          noise(x * 0.0041 + t2x, y2) * 0.24 +
+          noise(x * 0.0078, y3) * 0.06;
         grid[rowOffset + c] = val;
         if (val < minVal) minVal = val;
         if (val > maxVal) maxVal = val;
@@ -357,10 +362,7 @@ function initTopographicBackground() {
   function loop(now) {
     rafId = 0;
     if (document.hidden) return;
-    if (!isScrolling && now - lastDraw >= FRAME_INTERVAL) {
-      lastDraw = now;
-      renderFrame(now);
-    }
+    renderFrame(now);
     rafId = window.requestAnimationFrame(loop);
   }
 
@@ -369,18 +371,6 @@ function initTopographicBackground() {
       rafId = window.requestAnimationFrame(loop);
     }
   }
-
-  window.addEventListener(
-    'scroll',
-    () => {
-      isScrolling = true;
-      clearTimeout(scrollTimer);
-      scrollTimer = window.setTimeout(() => {
-        isScrolling = false;
-      }, 120);
-    },
-    { passive: true }
-  );
 
   resize();
   renderFrame(performance.now());
