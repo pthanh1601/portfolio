@@ -21,12 +21,13 @@ function initLiquidGlassSurfaces() {
 
   if (!surfaces.length) return;
 
-  // Feature-detect Chromium SVG backdrop-filter refraction support (exact React Bits check)
+  // Feature-detect Chromium SVG backdrop-filter refraction support (desktop only — avoids mobile GPU jank)
   const ua = navigator.userAgent;
   const isSafari = /AppleWebKit/.test(ua) && !/Chrome|Chromium|Edg\//.test(ua);
   const isFirefox = /Firefox\//.test(ua);
+  const isMobileViewport = window.matchMedia('(max-width: 768px), (hover: none)').matches;
   let supportsSvgBackdrop = false;
-  if (!isSafari && !isFirefox) {
+  if (!isSafari && !isFirefox && !isMobileViewport) {
     const probe = document.createElement('div');
     probe.style.backdropFilter = 'url(#lg-probe)';
     supportsSvgBackdrop = probe.style.backdropFilter !== '';
@@ -359,10 +360,15 @@ function initTopographicBackground() {
     ctx.globalAlpha = 1;
   }
 
+  const projectDialog = document.getElementById('project-dialog');
+
   function loop(now) {
     rafId = 0;
     if (document.hidden) return;
-    renderFrame(now);
+    // Skip hidden background canvas work while full-screen Project Detail dialog is open
+    if (!projectDialog?.open) {
+      renderFrame(now);
+    }
     rafId = window.requestAnimationFrame(loop);
   }
 
@@ -990,11 +996,29 @@ const PROJECTS_DATA = {
   }
 };
 
+const TECH_ICON_MAP = {
+  React: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg',
+  'Node.js': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg',
+  PostgreSQL: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg',
+  'Neon PostgreSQL': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg',
+  PHP: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/php/php-original.svg',
+  SQL: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mysql/mysql-original-wordmark.svg',
+  MySQL: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mysql/mysql-original-wordmark.svg',
+  Python: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg',
+  'Python Django': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg',
+  Java: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/java/java-original.svg',
+  HTML5: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg',
+  CSS3: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/css3/css3-original.svg',
+  'Vanilla JavaScript': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg',
+  JavaScript: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg'
+};
+
 function initProjectModal() {
   const dialog = document.getElementById('project-dialog');
   if (!dialog) return;
 
   const titleEl = document.getElementById('dialog-title');
+  const crumbEl = document.getElementById('dialog-crumb');
   const dateEl = document.getElementById('dialog-date');
   const imgEl = document.getElementById('dialog-img');
   const tagsEl = document.getElementById('dialog-tags');
@@ -1002,6 +1026,67 @@ function initProjectModal() {
   const listEl = document.getElementById('dialog-features');
   const repoEl = document.getElementById('dialog-repo');
   const closeBtn = document.getElementById('dialog-close');
+  const previewGlow = document.getElementById('dialog-preview-glow');
+
+  // Exact Alfari pointer-following hue-shifting glow for tech chips (desktop fine pointer only)
+  const onDetailPointerMove = (e) => {
+    if (e.pointerType === 'touch') return;
+    const ratio = e.clientX / Math.max(1, window.innerWidth);
+    dialog.style.setProperty('--tech-glow-x', `${e.clientX}px`);
+    dialog.style.setProperty('--tech-glow-y', `${e.clientY}px`);
+    dialog.style.setProperty('--tech-glow-hue', `${(210 + ratio * 100).toFixed(1)}`);
+
+    if (previewGlow) {
+      const rect = previewGlow.getBoundingClientRect();
+      if (
+        e.clientX >= rect.left - 32 &&
+        e.clientX <= rect.right + 32 &&
+        e.clientY >= rect.top - 32 &&
+        e.clientY <= rect.bottom + 32
+      ) {
+        const cx = rect.width / 2;
+        const cy = rect.height / 2;
+        const dx = e.clientX - rect.left - cx;
+        const dy = e.clientY - rect.top - cy;
+        const kx = dx === 0 ? Infinity : cx / Math.abs(dx);
+        const ky = dy === 0 ? Infinity : cy / Math.abs(dy);
+        const raw = Math.min(Math.max(1 / Math.min(kx, ky), 0), 1);
+        const angle = dx === 0 && dy === 0 ? 315 : ((180 / Math.PI) * Math.atan2(dy, dx) + 450) % 360;
+        previewGlow.style.setProperty('--edge-opacity', Math.min(1, 0.55 + raw * 0.45).toFixed(3));
+        previewGlow.style.setProperty('--color-opacity', Math.min(1, 0.45 + raw * 0.55).toFixed(3));
+        previewGlow.style.setProperty('--cursor-angle', `${angle.toFixed(3)}deg`);
+      }
+    }
+  };
+
+  dialog.addEventListener('pointermove', onDetailPointerMove, { passive: true });
+
+  function makeChipIcon(tag) {
+    const iconUrl = TECH_ICON_MAP[tag];
+    if (iconUrl) {
+      const img = document.createElement('img');
+      img.src = iconUrl;
+      img.alt = '';
+      img.setAttribute('aria-hidden', 'true');
+      return img;
+    }
+    if (/gemini|ai/i.test(tag)) {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.innerHTML =
+        '<path d="M12 2C12 7.5 16.5 12 22 12C16.5 12 12 16.5 12 22C12 16.5 7.5 12 2 12C7.5 12 12 7.5 12 2Z" fill="#818cf8"/>';
+      return svg;
+    }
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML = '<polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline>';
+    return svg;
+  }
 
   document.querySelectorAll('[data-project-id]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -1010,6 +1095,7 @@ function initProjectModal() {
       if (!data) return;
 
       titleEl.textContent = data.title;
+      if (crumbEl) crumbEl.textContent = data.title;
       dateEl.textContent = data.date;
       imgEl.src = data.image;
       imgEl.alt = `${data.title} preview screenshot`;
@@ -1019,10 +1105,10 @@ function initProjectModal() {
 
       tagsEl.replaceChildren(
         ...data.tags.map((tag) => {
-          const span = document.createElement('span');
-          span.className = 'tech-pill';
-          span.textContent = tag;
-          return span;
+          const chip = document.createElement('span');
+          chip.className = 'project-detail-tech-chip';
+          chip.append(makeChipIcon(tag), document.createTextNode(tag));
+          return chip;
         })
       );
 
@@ -1034,21 +1120,19 @@ function initProjectModal() {
         })
       );
 
+      dialog.scrollTop = 0;
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
       dialog.showModal();
     });
   });
 
-  closeBtn?.addEventListener('click', () => dialog.close());
-
-  dialog.addEventListener('click', (e) => {
-    const rect = dialog.getBoundingClientRect();
-    const inside =
-      e.clientX >= rect.left &&
-      e.clientX <= rect.right &&
-      e.clientY >= rect.top &&
-      e.clientY <= rect.bottom;
-    if (!inside) dialog.close();
+  dialog.addEventListener('close', () => {
+    document.documentElement.style.overflow = '';
+    document.body.style.overflow = '';
   });
+
+  closeBtn?.addEventListener('click', () => dialog.close());
 }
 
 /* ==========================================================================

@@ -19,7 +19,7 @@
     />
 
     <!-- Main Portfolio Stylesheet -->
-    <link rel="stylesheet" href="assets/css/alfari.css?v=20261224s" />
+    <link rel="stylesheet" href="assets/css/alfari.css?v=20261224u" />
 
     <!-- ES Module Import Map for Three.js -->
     <script type="importmap">
@@ -1802,56 +1802,101 @@
       </section>
     </main>
 
-    <!-- Native Accessible Project Details Dialog -->
-    <dialog id="project-dialog" class="project-dialog" aria-labelledby="dialog-title">
-      <div class="dialog-inner">
-        <div class="dialog-top">
-          <div>
-            <span id="dialog-date" class="journey-card__period" style="margin-bottom: 0.45rem"></span>
-            <h3 id="dialog-title" class="contact-panel__title" style="margin-bottom: 0"></h3>
-          </div>
+    <!-- Full-Screen Project Detail Page (1:1 Port of alfari.my.id) -->
+    <dialog id="project-dialog" class="project-detail-page" aria-labelledby="dialog-title">
+      <div class="project-detail-inner">
+        <div class="project-detail-breadcrumbs">
           <button
             type="button"
             id="dialog-close"
-            class="dialog-close"
-            aria-label="Close project details"
+            class="project-detail-back"
+            aria-label="Back to projects"
           >
             <svg
-              width="18"
-              height="18"
+              width="20"
+              height="20"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              stroke-width="2.2"
+              stroke-width="2"
               stroke-linecap="round"
               stroke-linejoin="round"
               aria-hidden="true"
             >
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
             </svg>
+            <span>Back</span>
           </button>
-        </div>
-
-        <div class="dialog-banner">
-          <img id="dialog-img" src="" alt="" />
-        </div>
-
-        <div id="dialog-tags" class="project-card__tags" style="margin-bottom: 1rem"></div>
-        <p id="dialog-desc" class="dialog-desc"></p>
-        <ul id="dialog-features" class="dialog-features"></ul>
-
-        <div style="display: flex; justify-content: flex-end">
-          <a
-            id="dialog-repo"
-            href="#"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn btn--primary"
+          <span class="project-detail-crumb-muted">Projects</span>
+          <svg
+            class="project-detail-crumb-chevron"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
           >
-            <span>View on GitHub</span>
-            <span aria-hidden="true">&nearr;</span>
-          </a>
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+          <span id="dialog-crumb" class="project-detail-crumb-current"></span>
+        </div>
+
+        <div class="project-detail-layout">
+          <div class="project-detail-copy">
+            <span id="dialog-date" class="project-detail-date"></span>
+            <h1 id="dialog-title" class="project-detail-title"></h1>
+            <p id="dialog-desc" class="project-detail-description"></p>
+
+            <div class="project-detail-tech">
+              <h2>
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <polyline points="16 18 22 12 16 6"></polyline>
+                  <polyline points="8 6 2 12 8 18"></polyline>
+                </svg>
+                <span>Technologies Used</span>
+              </h2>
+              <div id="dialog-tags" class="project-detail-tech-list"></div>
+            </div>
+
+            <ul id="dialog-features" class="project-detail-features"></ul>
+
+            <div class="project-detail-actions">
+              <a
+                id="dialog-repo"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn--primary"
+              >
+                <span>View on GitHub</span>
+                <span aria-hidden="true">&nearr;</span>
+              </a>
+            </div>
+          </div>
+
+          <div id="dialog-preview-glow" class="project-detail-preview-glow">
+            <span class="edge-light" aria-hidden="true"></span>
+            <div class="border-glow-inner">
+              <div class="project-detail-preview has-image">
+                <img id="dialog-img" src="" alt="" />
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </dialog>
@@ -1867,6 +1912,6 @@
     </footer>
 
     <!-- Application Entry Module -->
-    <script type="module" src="assets/js/app.js?v=20261224s"></script>
+    <script type="module" src="assets/js/app.js?v=20261224u"></script>
   </body>
 </html>
