@@ -1,4 +1,4 @@
-import { initLanyard3D } from './lanyard3d.js';
+import { initLanyard3D } from './lanyard3d.js?v=20261224z7';
 
 /* ==========================================================================
    1. Exact React Bits Chromatic SVG "Liquid Glass" Refraction Engine

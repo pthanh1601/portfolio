@@ -154,30 +154,8 @@ function createSharpPortraitCutout(img) {
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
         const i = (y * w + x) * 4;
-        let r = src[i];
-        const g = src[i + 1];
-        const b = src[i + 2];
-
-        const maxGB = Math.max(g, b);
-        const redDominance = r - maxGB * 1.4;
-        const redRatio = r / (maxGB + 1);
-
-        let alpha = 255;
-        if (redRatio > 2.02 && g < 64 && b < 64 && redDominance > 18) {
-          const strength = Math.min(1, Math.max(0, (redDominance - 18) / 24));
-          const ratioFade = Math.min(1, Math.max(0, (redRatio - 2.02) / 0.7));
-          alpha = Math.round(255 * (1 - Math.max(strength, ratioFade)));
-          if (alpha > 0) r = Math.round(Math.min(r, maxGB * 1.18));
-        } else if (redRatio > 1.72 && g < 56 && b < 56) {
-          r = Math.round(r * 0.68 + maxGB * 0.32);
-        }
-
-        d[i] = r;
-        d[i + 1] = g;
-        d[i + 2] = b;
-        d[i + 3] = alpha;
-
-        if (alpha > 180) {
+        const alpha = src[i + 3];
+        if (alpha > 160) {
           if (x < foundMinX) foundMinX = x;
           if (x > foundMaxX) foundMaxX = x;
           if (y < foundMinY) foundMinY = y;
@@ -187,7 +165,7 @@ function createSharpPortraitCutout(img) {
     }
 
     const keyed = new Uint8ClampedArray(d);
-    const amount = 0.42;
+    const amount = 0.28;
     for (let y = 1; y < h - 1; y++) {
       for (let x = 1; x < w - 1; x++) {
         const i = (y * w + x) * 4;
@@ -201,9 +179,7 @@ function createSharpPortraitCutout(img) {
               keyed[(y * w + (x + 1)) * 4 + c]) *
             0.25;
           const val = center + (center - neighbors) * amount;
-          const norm = Math.min(1, Math.max(0, val / 255));
-          const contrasted = norm < 0.25 ? norm * 0.88 : Math.min(1, (norm - 0.25) * 1.05 + 0.22);
-          d[i + c] = Math.round(contrasted * 255);
+          d[i + c] = Math.round(Math.min(255, Math.max(0, val)));
         }
       }
     }
@@ -270,7 +246,7 @@ function draw3DMetallicRing(ctx, cx, cy, rx, ry, rot, tubeW) {
   ctx.restore();
 }
 
-function drawFrontInnerArtwork(ctx, portraitImg) {
+function drawFrontInnerArtwork(ctx, portraitImg, sguLogoImg, oceanImg) {
   const LW = 1024;
   const LH = 1440;
 
@@ -288,29 +264,35 @@ function drawFrontInnerArtwork(ctx, portraitImg) {
 
   const inkNavy = '#111a2e';
 
-  ctx.strokeStyle = 'rgba(17, 26, 46, 0.65)';
-  ctx.lineWidth = 2.4;
-  ctx.strokeRect(56, 146, LW - 112, 206);
+  // Exact Alfari bold dark wireframe frames with corner nodes:
+  // 1) Standalone DEVELOPER frame + L-connector into FULL-STACK badge (no line cutting through text!)
+  // 2) Standalone SOFTWARE ENGINEER vertical frame below it with its own 4 corner dots!
+  ctx.strokeStyle = inkNavy;
+  ctx.lineWidth = 3.2;
+  ctx.strokeRect(56, 146, LW - 112, 206); // DEVELOPER box (56..968, 146..352)
+
+  // L-shaped connector from FULL-STACK badge to top of DEVELOPER frame
   ctx.beginPath();
-  ctx.moveTo(512, 108);
-  ctx.lineTo(512, 352);
-  ctx.moveTo(772, 352);
-  ctx.lineTo(772, 1112);
-  ctx.moveTo(958, 352);
-  ctx.lineTo(958, 1112);
+  ctx.moveTo(312, 94);
+  ctx.lineTo(446, 94);
+  ctx.lineTo(446, 146);
   ctx.stroke();
 
-  const drawNode = (nx, ny) => {
+  // Standalone vertical SOFTWARE ENGINEER wireframe box (748..962, 406..1084)
+  ctx.strokeRect(748, 406, 214, 678);
+
+  const drawNode = (nx, ny, r = 9.5) => {
     ctx.beginPath();
-    ctx.arc(nx, ny, 6.5, 0, Math.PI * 2);
+    ctx.arc(nx, ny, r, 0, Math.PI * 2);
     ctx.fillStyle = inkNavy;
     ctx.fill();
   };
   [
-    [56, 146], [512, 146], [LW - 56, 146],
-    [56, 352], [512, 352], [772, 352], [958, 352], [LW - 56, 352],
-    [772, 1085], [958, 1085]
-  ].forEach(([nx, ny]) => drawNode(nx, ny));
+    [56, 146, 9.5], [446, 146, 7], [LW - 56, 146, 9.5],
+    [56, 352, 9.5], [LW - 56, 352, 9.5],
+    [748, 406, 9.5], [962, 406, 9.5],
+    [748, 1084, 9.5], [962, 1084, 9.5]
+  ].forEach(([nx, ny, r]) => drawNode(nx, ny, r));
 
   ctx.fillStyle = inkNavy;
   ctx.fillRect(88, 66, 224, 54);
@@ -320,50 +302,63 @@ function drawFrontInnerArtwork(ctx, portraitImg) {
   ctx.textBaseline = 'middle';
   ctx.fillText('FULL-STACK', 200, 94);
 
-  const crestX = 726;
-  const crestY = 92;
+  const crestX = 724;
+  const crestY = 95;
   ctx.save();
-  ctx.beginPath();
-  ctx.arc(crestX, crestY, 34, 0, Math.PI * 2);
-  ctx.fillStyle = '#1d4ed8';
-  ctx.fill();
-  ctx.lineWidth = 4.5;
-  ctx.strokeStyle = '#eab308';
-  ctx.stroke();
+  if (sguLogoImg) {
+    const logoSize = 72;
+    ctx.drawImage(sguLogoImg, crestX - logoSize / 2, crestY - logoSize / 2, logoSize, logoSize);
+  } else {
+    ctx.beginPath();
+    ctx.arc(crestX, crestY, 34, 0, Math.PI * 2);
+    ctx.fillStyle = '#1d4ed8';
+    ctx.fill();
+    ctx.lineWidth = 4.5;
+    ctx.strokeStyle = '#eab308';
+    ctx.stroke();
 
-  ctx.beginPath();
-  ctx.arc(crestX, crestY, 23, 0, Math.PI * 2);
-  ctx.fillStyle = '#f8fafc';
-  ctx.fill();
+    ctx.beginPath();
+    ctx.arc(crestX, crestY, 23, 0, Math.PI * 2);
+    ctx.fillStyle = '#f8fafc';
+    ctx.fill();
 
-  ctx.fillStyle = '#1e3a8a';
-  ctx.font = '900 18px "Plus Jakarta Sans", sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('SGU', crestX, crestY + 1);
+    ctx.fillStyle = '#1e3a8a';
+    ctx.font = '900 18px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('SGU', crestX, crestY + 1);
+  }
   ctx.restore();
 
   ctx.fillStyle = inkNavy;
   ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
   ctx.font = '800 22px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('SAIGON', 774, 73);
-  ctx.fillText('UNIVERSITY', 774, 96);
+  ctx.fillText('SAIGON', 772, 74);
+  ctx.fillText('UNIVERSITY', 772, 96);
   ctx.font = '700 17px "Plus Jakarta Sans", sans-serif';
   ctx.fillStyle = '#1e293b';
-  ctx.fillText('SOFTWARE ENG.', 774, 118);
+  ctx.fillText('SOFTWARE ENG.', 772, 118);
 
   ctx.save();
-  ctx.translate(512, 256);
-  ctx.scale(0.75, 1.25);
+  ctx.font = '900 178px Impact, "Arial Black", "Plus Jakarta Sans", sans-serif';
+  const devBaseW = ctx.measureText('DEVELOPER').width || 760;
+  // Align DEVELOPER flush from left edge of ocean box (x=108) to right edge of SOFTWARE ENGINEER (x=916 -> 808px)
+  const devScaleX = 808 / devBaseW;
+  ctx.translate(512, 255);
+  ctx.scale(devScaleX, 1.18);
   ctx.fillStyle = inkNavy;
-  ctx.font = '900 160px "Plus Jakarta Sans", Impact, sans-serif';
+  ctx.strokeStyle = inkNavy;
+  ctx.lineWidth = 3.2;
+  ctx.lineJoin = 'round';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
+  ctx.strokeText('DEVELOPER', 0, 0);
   ctx.fillText('DEVELOPER', 0, 0);
   ctx.restore();
 
   ctx.save();
-  ctx.translate(320, 248);
+  ctx.translate(294, 248);
   ctx.rotate(-0.24);
   roundedRectPath(ctx, -62, -31, 124, 62, 8);
   ctx.fillStyle = '#090d16';
@@ -397,34 +392,34 @@ function drawFrontInnerArtwork(ctx, portraitImg) {
   ctx.rect(waveX, waveY, waveW, waveH);
   ctx.clip();
 
-  const seaGrad = ctx.createLinearGradient(waveX, waveY, waveX, waveY + waveH);
-  seaGrad.addColorStop(0, '#071529');
-  seaGrad.addColorStop(0.35, '#12325d');
-  seaGrad.addColorStop(0.7, '#0c2344');
-  seaGrad.addColorStop(1, '#061122');
-  ctx.fillStyle = seaGrad;
-  ctx.fillRect(waveX, waveY, waveW, waveH);
-
-  for (let r = 0; r < 72; r++) {
-    const t = r / 72;
-    const wy = waveY + Math.pow(t, 1.12) * waveH;
-    ctx.beginPath();
-    for (let wx = waveX - 10; wx <= waveX + waveW + 10; wx += 10) {
-      const n =
-        Math.sin(wx * 0.026 + r * 0.62) * (5 + t * 9) +
-        Math.cos(wx * 0.065 - r * 0.9) * (2.5 + t * 4) +
-        Math.sin(wx * 0.13 + r * 1.4) * 1.8;
-      if (wx === waveX - 10) ctx.moveTo(wx, wy + n);
-      else ctx.lineTo(wx, wy + n);
+  if (oceanImg) {
+    const imgAspect = oceanImg.naturalWidth / Math.max(1, oceanImg.naturalHeight);
+    const boxAspect = waveW / waveH;
+    let dw = waveW;
+    let dh = waveH;
+    let dx = waveX;
+    let dy = waveY;
+    if (imgAspect > boxAspect) {
+      dw = waveH * imgAspect;
+      dx = waveX - (dw - waveW) * 0.5;
+    } else {
+      dh = waveW / imgAspect;
+      dy = waveY - (dh - waveH) * 0.5;
     }
-    ctx.strokeStyle =
-      r % 5 === 0
-        ? 'rgba(224, 242, 254, 0.34)'
-        : r % 2 === 0
-          ? 'rgba(96, 165, 250, 0.2)'
-          : 'rgba(7, 16, 33, 0.55)';
-    ctx.lineWidth = r % 5 === 0 ? 2.4 : 1.6;
-    ctx.stroke();
+    ctx.drawImage(oceanImg, dx, dy, dw, dh);
+    // Subtle dark slate editorial glaze for depth & contrast
+    const glaze = ctx.createLinearGradient(waveX, waveY, waveX, waveY + waveH);
+    glaze.addColorStop(0, 'rgba(7, 16, 32, 0.14)');
+    glaze.addColorStop(1, 'rgba(6, 12, 24, 0.28)');
+    ctx.fillStyle = glaze;
+    ctx.fillRect(waveX, waveY, waveW, waveH);
+  } else {
+    const seaGrad = ctx.createLinearGradient(waveX, waveY, waveX, waveY + waveH);
+    seaGrad.addColorStop(0, '#071529');
+    seaGrad.addColorStop(0.5, '#12325d');
+    seaGrad.addColorStop(1, '#061122');
+    ctx.fillStyle = seaGrad;
+    ctx.fillRect(waveX, waveY, waveW, waveH);
   }
   ctx.restore();
 
@@ -433,60 +428,45 @@ function drawFrontInnerArtwork(ctx, portraitImg) {
   ctx.strokeRect(waveX, waveY, waveW, waveH);
 
   ctx.save();
-  ctx.translate(866, 740);
+  ctx.translate(855, 745);
   ctx.rotate(-Math.PI / 2);
-  ctx.scale(0.76, 1.22);
+  ctx.scale(0.76, 1.32);
   ctx.fillStyle = inkNavy;
-  ctx.font = '900 73px "Plus Jakarta Sans", Impact, sans-serif';
+  ctx.strokeStyle = inkNavy;
+  ctx.lineWidth = 2.4;
+  ctx.lineJoin = 'round';
+  ctx.font = '900 80px Impact, "Arial Black", "Plus Jakarta Sans", sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
+  ctx.strokeText('SOFTWARE ENGINEER', 0, 0);
   ctx.fillText('SOFTWARE ENGINEER', 0, 0);
   ctx.restore();
 
   if (portraitImg) {
     const cut = createSharpPortraitCutout(portraitImg);
-    const destTopY = 222;
+    const destTopY = 232;
     const destBottomY = 1110;
     const destH = destBottomY - destTopY;
     const aspect = cut.sw / cut.sh;
     const destW = destH * aspect;
-    const destX = 485 - destW * 0.48;
+    // Center portrait horizontally at exact card center (512px) like alfari.my.id
+    const destX = 512 - destW * 0.5;
 
     ctx.save();
     ctx.beginPath();
     ctx.rect(0, 138, LW, 972);
     ctx.clip();
 
-    ctx.shadowColor = 'rgba(5, 10, 22, 0.55)';
-    ctx.shadowBlur = 24;
-    ctx.shadowOffsetX = 10;
+    ctx.shadowColor = 'rgba(5, 10, 22, 0.52)';
+    ctx.shadowBlur = 22;
+    ctx.shadowOffsetX = 8;
     ctx.shadowOffsetY = 8;
     ctx.drawImage(cut.canvas, cut.sx, cut.sy, cut.sw, cut.sh, destX, destTopY, destW, destH);
     ctx.restore();
   }
 
   ctx.save();
-  ctx.translate(658, 868);
-  ctx.beginPath();
-  ctx.arc(0, 0, 35, 0, Math.PI * 2);
-  ctx.fillStyle = '#0284c7';
-  ctx.fill();
-  ctx.lineWidth = 4.5;
-  ctx.strokeStyle = '#e0f2fe';
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(0, 0, 23, 0, Math.PI * 2);
-  ctx.fillStyle = '#172554';
-  ctx.fill();
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '800 16px "JetBrains Mono", monospace';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('</>', 0, 1);
-  ctx.restore();
-
-  ctx.save();
-  ctx.translate(425, 962);
+  ctx.translate(476, 962);
   ctx.rotate(0.025);
   ctx.shadowColor = 'rgba(0, 0, 0, 0.62)';
   ctx.shadowBlur = 20;
@@ -505,44 +485,74 @@ function drawFrontInnerArtwork(ctx, portraitImg) {
   ctx.restore();
   ctx.restore();
 
+  // Clean Editorial Conference-Badge Footer (replaces metallic rings)
   const footerY = 1108;
-  const footerGrad = ctx.createLinearGradient(0, footerY, 0, LH);
+  const footerH = LH - footerY;
+  const footerGrad = ctx.createLinearGradient(0, footerY, LW, LH);
   footerGrad.addColorStop(0, '#0f182c');
+  footerGrad.addColorStop(0.55, '#0b1222');
   footerGrad.addColorStop(1, '#060a14');
   ctx.fillStyle = footerGrad;
-  ctx.fillRect(0, footerY, LW, LH - footerY);
+  ctx.fillRect(0, footerY, LW, footerH);
 
-  draw3DMetallicRing(ctx, 64, 1146, 126, 84, -0.46, 26);
-  draw3DMetallicRing(ctx, 58, 1326, 132, 88, -0.58, 24);
-  draw3DMetallicRing(ctx, 948, 1198, 146, 94, 0.56, 26);
-  draw3DMetallicRing(ctx, 956, 1372, 124, 80, 0.36, 22);
+  // Subtle top accent hairline + blueprint corner tick marks
+  ctx.fillStyle = 'rgba(96, 165, 250, 0.32)';
+  ctx.fillRect(0, footerY, LW, 3);
 
   ctx.save();
-  ctx.translate(136, 1284);
-  ctx.scale(0.75, 1.2);
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+  ctx.lineWidth = 1.5;
+  for (let gx = 64; gx < LW; gx += 64) {
+    ctx.beginPath();
+    ctx.moveTo(gx, footerY);
+    ctx.lineTo(gx, LH);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Left: Bold PORTFOLIO title + Developer Pass metadata
+  ctx.save();
+  ctx.translate(64, 1236);
+  ctx.scale(0.78, 1.18);
   ctx.fillStyle = '#ebe5d5';
-  ctx.font = '900 86px "Plus Jakarta Sans", Impact, sans-serif';
+  ctx.font = '900 84px "Plus Jakarta Sans", Impact, sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.fillText('PORTFOLIO', 0, 0);
   ctx.restore();
 
-  ctx.strokeStyle = 'rgba(226, 232, 240, 0.52)';
-  ctx.lineWidth = 1.8;
-  for (let c = 0; c < 6; c++) {
-    ctx.beginPath();
-    ctx.arc(614 + c * 11, 1284, 22, 0, Math.PI * 2);
-    ctx.stroke();
-  }
+  ctx.fillStyle = '#93c5fd';
+  ctx.font = '600 22px "JetBrains Mono", monospace';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('PASS // SGU-SE-2026', 66, 1326);
+
+  // Vertical divider
+  ctx.fillStyle = 'rgba(235, 229, 213, 0.22)';
+  ctx.fillRect(592, 1172, 2, 186);
+
+  // Right: Editorial Pass Barcode + Motto
+  const barWidths = [6, 3, 9, 4, 3, 7, 3, 5, 10, 3, 4, 8, 3, 6, 4, 9, 3, 5, 7, 3, 8, 4, 6];
+  let bx = 634;
+  ctx.fillStyle = 'rgba(235, 229, 213, 0.82)';
+  barWidths.forEach((bw, idx) => {
+    if (idx % 2 === 0) {
+      ctx.fillRect(bx, 1176, bw, 82);
+    }
+    bx += bw + 5;
+  });
 
   ctx.fillStyle = '#f1f5f9';
-  ctx.font = '600 26px "Plus Jakarta Sans", sans-serif';
+  ctx.font = '600 24px "Plus Jakarta Sans", sans-serif';
   ctx.textAlign = 'left';
-  ctx.fillText("Don't  repeat", 714, 1272);
-  ctx.fillText('yourself', 714, 1304);
+  ctx.fillText("Don't repeat yourself", 634, 1296);
+
+  ctx.fillStyle = 'rgba(148, 163, 184, 0.82)';
+  ctx.font = '500 18px "JetBrains Mono", monospace';
+  ctx.fillText('HO CHI MINH CITY · VN', 634, 1332);
 }
 
-function drawBackInnerArtwork(ctx) {
+function drawBackInnerArtwork(ctx, sguLogoImg, backOrnamentImg) {
   const LW = 1024;
   const LH = 1440;
   const cream = '#e7dfc9';
@@ -560,29 +570,44 @@ function drawBackInnerArtwork(ctx) {
   for (let i = 0; i < 4200; i++) {
     ctx.fillRect((i * 197) % LW, (i * 313) % LH, 1.8, 1.8);
   }
-  ctx.strokeStyle = 'rgba(16, 31, 51, 0.06)';
-  ctx.lineWidth = 1.5;
-  [
-    [0, 310, 420, 0],
-    [620, 0, LW, 440],
-    [0, 960, LW, 680],
-    [240, LH, LW, 1020]
-  ].forEach(([x1, y1, x2, y2]) => {
-    ctx.beginPath();
-    ctx.moveTo(x1, y1);
-    ctx.lineTo(x2, y2);
-    ctx.stroke();
-  });
-
+  // Subtle vintage compass / architectural spiderweb grid lines on the cream paper
   ctx.save();
-  ctx.fillStyle = navy;
-  for (let k = 0; k < 3; k++) {
+  ctx.strokeStyle = 'rgba(16, 31, 51, 0.065)';
+  ctx.lineWidth = 1.4;
+  for (let r = 140; r <= 900; r += 110) {
     ctx.beginPath();
-    const ox = 860 + k * 42;
-    ctx.moveTo(ox, 0);
-    ctx.lineTo(ox + 22, 0);
-    ctx.lineTo(ox + 72, 68);
-    ctx.lineTo(ox + 50, 68);
+    ctx.arc(160, 720, r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  for (let a = 0; a < 16; a++) {
+    const ang = (a / 16) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.moveTo(160, 720);
+    ctx.lineTo(160 + Math.cos(ang) * 1100, 720 + Math.sin(ang) * 1100);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Top-right dark navy diagonal corner block with 2 cream hazard bars (exact alfari.my.id)
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(748, 0);
+  ctx.lineTo(LW, 0);
+  ctx.lineTo(LW, 184);
+  ctx.lineTo(952, 148);
+  ctx.lineTo(748, 22);
+  ctx.closePath();
+  ctx.fillStyle = navy;
+  ctx.fill();
+
+  ctx.fillStyle = creamLight;
+  for (let k = 0; k < 2; k++) {
+    const by = 18 + k * 42;
+    ctx.beginPath();
+    ctx.moveTo(886, by);
+    ctx.lineTo(954, by + 32);
+    ctx.lineTo(954, by + 52);
+    ctx.lineTo(886, by + 20);
     ctx.closePath();
     ctx.fill();
   }
@@ -627,34 +652,40 @@ function drawBackInnerArtwork(ctx) {
   const crestX = 648;
   const crestY = 160;
   ctx.save();
-  ctx.beginPath();
-  ctx.arc(crestX, crestY, 52, 0, Math.PI * 2);
-  ctx.fillStyle = '#1d4ed8';
-  ctx.fill();
-  ctx.lineWidth = 6;
-  ctx.strokeStyle = '#eab308';
-  ctx.stroke();
+  if (sguLogoImg) {
+    const logoSize = 98;
+    ctx.drawImage(sguLogoImg, crestX - logoSize / 2, crestY - logoSize / 2, logoSize, logoSize);
+  } else {
+    ctx.beginPath();
+    ctx.arc(crestX, crestY, 52, 0, Math.PI * 2);
+    ctx.fillStyle = '#1d4ed8';
+    ctx.fill();
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#eab308';
+    ctx.stroke();
 
-  ctx.beginPath();
-  ctx.arc(crestX, crestY, 36, 0, Math.PI * 2);
-  ctx.fillStyle = '#f8fafc';
-  ctx.fill();
+    ctx.beginPath();
+    ctx.arc(crestX, crestY, 36, 0, Math.PI * 2);
+    ctx.fillStyle = '#f8fafc';
+    ctx.fill();
 
-  ctx.fillStyle = '#1e3a8a';
-  ctx.font = '900 25px "Plus Jakarta Sans", sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('SGU', crestX, crestY + 1);
+    ctx.fillStyle = '#1e3a8a';
+    ctx.font = '900 25px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('SGU', crestX, crestY + 1);
+  }
   ctx.restore();
 
   ctx.fillStyle = navy;
   ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
   ctx.font = '900 31px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('SAIGON', 716, 130);
-  ctx.fillText('UNIVERSITY', 716, 163);
+  ctx.fillText('SAIGON', 714, 129);
+  ctx.fillText('UNIVERSITY', 714, 161);
   ctx.font = '800 22px "Plus Jakarta Sans", sans-serif';
   ctx.fillStyle = '#1e3a5f';
-  ctx.fillText('SOFTWARE ENG.', 716, 192);
+  ctx.fillText('SOFTWARE ENG.', 714, 191);
 
   const boxX = 126;
   const boxY = 304;
@@ -747,37 +778,32 @@ function drawBackInnerArtwork(ctx) {
   ctx.fillText('SOFTWARE ENGINEERING', 0, 0);
   ctx.restore();
 
+  // Ornate Vintage Baroque Corner Filigree in Bottom-Left (drawn directly on cream paper like alfari.my.id)
   ctx.save();
-  ctx.strokeStyle = navy;
-  ctx.fillStyle = navy;
-  ctx.lineCap = 'round';
-  const drawCurl = (x0, y0, cp1x, cp1y, cp2x, cp2y, x1, y1, w) => {
-    ctx.beginPath();
-    ctx.moveTo(x0, y0);
-    ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, x1, y1);
-    ctx.lineWidth = w;
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(x1, y1, w * 0.85, 0, Math.PI * 2);
-    ctx.fill();
-  };
-  drawCurl(34, 1410, 28, 1240, 52, 1110, 108, 1055, 11);
-  drawCurl(52, 1240, 96, 1185, 146, 1205, 132, 1252, 9);
-  drawCurl(42, 1335, 108, 1280, 178, 1305, 160, 1365, 10);
-  drawCurl(82, 1415, 125, 1360, 198, 1372, 188, 1412, 8.5);
-  drawCurl(38, 1165, 76, 1125, 118, 1140, 106, 1176, 7.5);
+  if (backOrnamentImg) {
+    ctx.drawImage(backOrnamentImg, -4, 1020, 260, 424);
+  }
   ctx.restore();
 
   const plateX = 188;
   const plateY = 1178;
   const plateW = 636;
   const plateH = 180;
+  ctx.save();
+  ctx.shadowColor = 'rgba(6, 12, 24, 0.28)';
+  ctx.shadowBlur = 14;
+  ctx.shadowOffsetY = 6;
+  ctx.fillStyle = creamLight;
+  fillTornRect(ctx, plateX - 10, plateY - 10, plateW + 20, plateH + 20, 4.5, 91);
+  ctx.restore();
+
   ctx.fillStyle = navy;
   fillTornRect(ctx, plateX, plateY, plateW, plateH, 4.6, 105);
 
   const plateCX = plateX + plateW / 2;
   ctx.fillStyle = creamLight;
   ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
   ctx.save();
   ctx.translate(plateCX, plateY + 68);
   ctx.scale(0.88, 1.08);
@@ -792,11 +818,38 @@ function drawBackInnerArtwork(ctx) {
   ctx.strokeStyle = 'rgba(239, 233, 216, 0.55)';
   ctx.lineWidth = 2.2;
   ctx.beginPath();
-  ctx.moveTo(plateCX - 250, plateY + 116);
-  ctx.lineTo(plateCX - 142, plateY + 116);
-  ctx.moveTo(plateCX + 142, plateY + 116);
-  ctx.lineTo(plateCX + 250, plateY + 116);
+  ctx.moveTo(plateCX - 250, plateY + 124);
+  ctx.lineTo(plateCX - 142, plateY + 124);
+  ctx.moveTo(plateCX + 142, plateY + 124);
+  ctx.lineTo(plateCX + 250, plateY + 124);
   ctx.stroke();
+
+  // Subtle vintage paper distress crackle & speckles across the whole back face (like alfari.my.id!)
+  ctx.save();
+  ctx.strokeStyle = 'rgba(239, 233, 216, 0.085)';
+  ctx.lineWidth = 1.1;
+  for (let i = 0; i < 42; i++) {
+    const sx = ((i * 239 + 53) % LW);
+    const sy = ((i * 389 + 97) % LH);
+    const len = 45 + ((i * 73) % 115);
+    const ang = ((i * 47) % 360) * (Math.PI / 180);
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.quadraticCurveTo(
+      sx + Math.cos(ang + 0.35) * len * 0.5,
+      sy + Math.sin(ang + 0.35) * len * 0.5,
+      sx + Math.cos(ang) * len,
+      sy + Math.sin(ang) * len
+    );
+    ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(239, 233, 216, 0.11)';
+  for (let i = 0; i < 950; i++) {
+    const px = (i * 317 + 19) % LW;
+    const py = (i * 541 + 43) % LH;
+    ctx.fillRect(px, py, 1.8, 1.8);
+  }
+  ctx.restore();
 }
 
 /**
@@ -1375,8 +1428,8 @@ export function initLanyard3D({ canvas, hintEl, onInteractSound }) {
   const backCanvas = document.createElement('canvas');
   const strapCanvas = document.createElement('canvas');
 
-  paintFramedCardFace(frontCanvas, (ctx) => drawFrontInnerArtwork(ctx, null));
-  paintFramedCardFace(backCanvas, (ctx) => drawBackInnerArtwork(ctx));
+  paintFramedCardFace(frontCanvas, (ctx) => drawFrontInnerArtwork(ctx, null, null, null));
+  paintFramedCardFace(backCanvas, (ctx) => drawBackInnerArtwork(ctx, null, null));
   const tileRatio = paintCustomStrap(strapCanvas);
 
   const frontTexture = new THREE.CanvasTexture(frontCanvas);
@@ -1397,15 +1450,60 @@ export function initLanyard3D({ canvas, hintEl, onInteractSound }) {
   const weave = buildWeaveTexture();
   weave.repeat.set(2, 2 * tileRatio);
 
-  // Upgrade front texture once portrait finishes loading
-  const portraitImg = new Image();
-  portraitImg.crossOrigin = 'anonymous';
-  portraitImg.onload = () => {
-    paintFramedCardFace(frontCanvas, (ctx) => drawFrontInnerArtwork(ctx, portraitImg));
+  // Load real portrait cutout (IMG_4952), official SGU-LOGO.png, realistic ocean_waves.jpg, and back_ornament.svg
+  let loadedPortrait = null;
+  let loadedSguLogo = null;
+  let loadedOcean = null;
+  let loadedBackOrnament = null;
+
+  const repaintFront = () => {
+    paintFramedCardFace(frontCanvas, (ctx) =>
+      drawFrontInnerArtwork(ctx, loadedPortrait, loadedSguLogo, loadedOcean)
+    );
     frontTexture.needsUpdate = true;
     start();
   };
-  portraitImg.src = 'assets/img/pthanh.jpg';
+
+  const repaintBack = () => {
+    paintFramedCardFace(backCanvas, (ctx) =>
+      drawBackInnerArtwork(ctx, loadedSguLogo, loadedBackOrnament)
+    );
+    backTexture.needsUpdate = true;
+    start();
+  };
+
+  const portraitImg = new Image();
+  portraitImg.crossOrigin = 'anonymous';
+  portraitImg.onload = () => {
+    loadedPortrait = portraitImg;
+    repaintFront();
+  };
+  portraitImg.src = 'assets/img/IMG_4952_cutout.png';
+
+  const sguLogoImg = new Image();
+  sguLogoImg.crossOrigin = 'anonymous';
+  sguLogoImg.onload = () => {
+    loadedSguLogo = sguLogoImg;
+    repaintFront();
+    repaintBack();
+  };
+  sguLogoImg.src = 'assets/img/SGU-LOGO.png';
+
+  const oceanImg = new Image();
+  oceanImg.crossOrigin = 'anonymous';
+  oceanImg.onload = () => {
+    loadedOcean = oceanImg;
+    repaintFront();
+  };
+  oceanImg.src = 'assets/img/ocean_waves.jpg';
+
+  const backOrnamentImg = new Image();
+  backOrnamentImg.crossOrigin = 'anonymous';
+  backOrnamentImg.onload = () => {
+    loadedBackOrnament = backOrnamentImg;
+    repaintBack();
+  };
+  backOrnamentImg.src = 'assets/img/back_ornament.svg';
 
   // Exact React Bits Glossy Card + Silver Metal + Woven Sheen Strap Materials!
   const frontMaterial = new THREE.MeshPhysicalMaterial({
@@ -1718,18 +1816,53 @@ export function initLanyard3D({ canvas, hintEl, onInteractSound }) {
     return hits[0] || null;
   };
 
-  const flip = (point) => {
+  const flip = (point, silent = false) => {
     const body = sim.body;
     const up = scratch.a.set(0, 1, 0).applyQuaternion(body.quaternion);
     let direction = sim.turn > 0 ? -1 : 1;
     if (sim.turn === 0) {
-      const away = scratch.c.subVectors(point, camera.position).normalize();
-      direction = scratch.b.subVectors(point, body.position).cross(away).dot(up) < 0 ? -1 : 1;
+      if (point) {
+        const away = scratch.c.subVectors(point, camera.position).normalize();
+        direction = scratch.b.subVectors(point, body.position).cross(away).dot(up) < 0 ? -1 : 1;
+      } else {
+        direction = 1;
+      }
     }
     sim.turn = sim.turn === 0 ? Math.PI * direction : 0;
     body.angular.addScaledVector(up, FLIP_SPIN * direction);
-    if (onInteractSound) onInteractSound('flip');
+    if (!silent && onInteractSound) onInteractSound('flip');
+    start();
   };
+
+  // Smart auto-flip:
+  // - Automatic peek: every 6s flips to back and immediately flips back (950ms).
+  // - Manual user click/drag: pauses auto-flip for 12s of inactivity so the user can inspect/scan the back calmly!
+  let autoFlipTimer = 0;
+  let isAutoPeeking = false;
+
+  const scheduleAutoFlip = (customDelayMs) => {
+    if (reducedMotion) return;
+    clearTimeout(autoFlipTimer);
+    const delayMs =
+      typeof customDelayMs === 'number'
+        ? customDelayMs
+        : isAutoPeeking && sim.turn !== 0
+          ? 950
+          : 6000;
+    autoFlipTimer = window.setTimeout(() => {
+      if (visible && !document.hidden && !sim.grab) {
+        if (sim.turn === 0) {
+          isAutoPeeking = true;
+          flip(null, true);
+        } else {
+          isAutoPeeking = false;
+          flip(null, true);
+        }
+      }
+      scheduleAutoFlip();
+    }, delayMs);
+  };
+  scheduleAutoFlip(6000);
 
   window.addEventListener(
     'pointerdown',
@@ -1760,6 +1893,8 @@ export function initLanyard3D({ canvas, hintEl, onInteractSound }) {
       document.body.style.userSelect = 'none';
       if (hintEl) hintEl.classList.add('is-hidden');
       if (onInteractSound) onInteractSound('grab');
+      isAutoPeeking = false;
+      clearTimeout(autoFlipTimer);
       event.preventDefault();
       start();
     },
@@ -1805,6 +1940,7 @@ export function initLanyard3D({ canvas, hintEl, onInteractSound }) {
     document.body.style.userSelect = '';
 
     if (press && event.type === 'pointerup' && performance.now() - press.time < 450) {
+      isAutoPeeking = false;
       flip(press.point);
     } else if (onInteractSound) {
       onInteractSound('release');
@@ -1813,6 +1949,8 @@ export function initLanyard3D({ canvas, hintEl, onInteractSound }) {
     if (heroSection) {
       heroSection.style.cursor = hovering && event.pointerType !== 'touch' ? 'grab' : '';
     }
+    // Pause auto-flip for 12s after manual interaction before resuming
+    scheduleAutoFlip(12000);
     start();
   };
 
