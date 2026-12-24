@@ -19,7 +19,7 @@
     />
 
     <!-- Main Portfolio Stylesheet -->
-    <link rel="stylesheet" href="assets/css/alfari.css" />
+    <link rel="stylesheet" href="assets/css/alfari.css?v=20261224k" />
 
     <!-- ES Module Import Map for Three.js -->
     <script type="importmap">
@@ -81,7 +81,7 @@
         data-lg-displace="0"
       >
         <nav class="pill-nav" aria-label="Primary">
-          <a href="#home" class="pill-nav__link target-current" aria-current="true">Home</a>
+          <a href="#home" class="pill-nav__link" aria-current="true">Home</a>
           <a href="#about" class="pill-nav__link">About</a>
           <a href="#portfolio" class="pill-nav__link">Portfolio</a>
           <a href="#contact" class="pill-nav__link">Contact</a>
@@ -93,13 +93,14 @@
           type="button"
           id="sound-toggle"
           class="sound-btn"
-          aria-pressed="false"
-          aria-label="Enable ambient sound"
-          title="Toggle ambient sound"
+          aria-pressed="true"
+          aria-label="Mute click sounds"
+          title="Toggle UI click sounds"
         >
           <!-- Speaker Muted Icon -->
           <svg
             id="icon-sound-off"
+            style="display: none"
             width="18"
             height="18"
             viewBox="0 0 24 24"
@@ -117,7 +118,6 @@
           <!-- Speaker Active Waves Icon -->
           <svg
             id="icon-sound-on"
-            style="display: none"
             width="18"
             height="18"
             viewBox="0 0 24 24"
@@ -479,7 +479,7 @@
               role="button"
               tabindex="0"
               data-folder-tab="tab-stack"
-              aria-label="12 Tech Stack & Certifications — click to explore"
+              aria-label="21 Tech Stack &amp; Tools — click to explore"
             >
               <div class="glass-folder__back"></div>
               <svg
@@ -551,7 +551,7 @@
 
                 <div class="glass-folder__meta">
                   <div>
-                    <strong class="glass-folder__count">12</strong>
+                    <strong class="glass-folder__count">21</strong>
                     <span class="glass-folder__label">Tech &amp; Skills</span>
                   </div>
                   <button
@@ -685,7 +685,7 @@
               </p>
 
               <a
-                href="https://open.spotify.com/playlist/37i9dQZF1DX5trt9i14X7j"
+                href="https://open.spotify.com/playlist/37i9dQZF1DX6bnzK9KPvrz"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="music-spotify-btn"
@@ -706,19 +706,19 @@
                     <circle cx="18" cy="16" r="3"></circle>
                   </svg>
                 </span>
-                <span>Daily Rotation on Spotify</span>
+                <span>The Weeknd on Spotify</span>
                 <span aria-hidden="true">&nearr;</span>
               </a>
             </div>
 
-            <!-- Right Official Playable Dark Spotify Playlist Embed -->
+            <!-- Right Official Playable Dark Spotify Playlist Embed (This Is The Weeknd) -->
             <div class="spotify-shell">
               <iframe
                 class="spotify-embed-frame"
-                src="https://open.spotify.com/embed/playlist/37i9dQZF1DX5trt9i14X7j?utm_source=generator&amp;theme=0"
+                src="https://open.spotify.com/embed/playlist/37i9dQZF1DX6bnzK9KPvrz?utm_source=generator&amp;theme=0"
                 allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
                 loading="lazy"
-                title="Coding Mode — Spotify Playlist"
+                title="This Is The Weeknd — Spotify Playlist"
               ></iframe>
             </div>
           </div>
@@ -1095,89 +1095,377 @@
               hidden="until-found"
             >
               <div class="tech-grid">
-                <div class="tech-card" style="--tech-accent: #61dafb">
-                  <div class="tech-card__badge">⚛</div>
-                  <span class="tech-card__name">ReactJS</span>
-                  <div class="tech-card__level"><div class="tech-card__bar" style="width: 85%"></div></div>
-                  <span class="tech-card__meta">Frontend UI &bull; 85%</span>
-                </div>
+                <!-- 1. React -->
+                <article class="tech-card" style="--tech-accent: rgba(97, 218, 251, 0.45)">
+                  <span class="edge-light" aria-hidden="true"></span>
+                  <div class="border-glow-inner">
+                    <div class="tech-card__mark">
+                    <img
+                      class="tech-card__logo"
+                      src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg"
+                      alt="React logo"
+                      loading="lazy"
+                    />
+                  </div>
+                  <h3 class="tech-card__name">React</h3>
+                  </div>
+                </article>
 
-                <div class="tech-card" style="--tech-accent: #f8fafc">
-                  <div class="tech-card__badge">N</div>
-                  <span class="tech-card__name">Next.js</span>
-                  <div class="tech-card__level"><div class="tech-card__bar" style="width: 70%"></div></div>
-                  <span class="tech-card__meta">SSR / App Router &bull; 70%</span>
-                </div>
+                <!-- 2. JavaScript -->
+                <article class="tech-card" style="--tech-accent: rgba(250, 204, 21, 0.45)">
+                  <span class="edge-light" aria-hidden="true"></span>
+                  <div class="border-glow-inner">
+                    <div class="tech-card__mark">
+                    <img
+                      class="tech-card__logo"
+                      src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg"
+                      alt="JavaScript logo"
+                      loading="lazy"
+                    />
+                  </div>
+                  <h3 class="tech-card__name">JavaScript</h3>
+                  </div>
+                </article>
 
-                <div class="tech-card" style="--tech-accent: #facc15">
-                  <div class="tech-card__badge">JS</div>
-                  <span class="tech-card__name">JavaScript (ES6+)</span>
-                  <div class="tech-card__level"><div class="tech-card__bar" style="width: 82%"></div></div>
-                  <span class="tech-card__meta">Interactive Web &bull; 82%</span>
-                </div>
+                <!-- 3. HTML5 -->
+                <article class="tech-card" style="--tech-accent: rgba(249, 115, 22, 0.45)">
+                  <span class="edge-light" aria-hidden="true"></span>
+                  <div class="border-glow-inner">
+                    <div class="tech-card__mark">
+                    <img
+                      class="tech-card__logo"
+                      src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg"
+                      alt="HTML5 logo"
+                      loading="lazy"
+                    />
+                  </div>
+                  <h3 class="tech-card__name">HTML5</h3>
+                  </div>
+                </article>
 
-                <div class="tech-card" style="--tech-accent: #38bdf8">
-                  <div class="tech-card__badge">TW</div>
-                  <span class="tech-card__name">Tailwind / MUI / BS</span>
-                  <div class="tech-card__level"><div class="tech-card__bar" style="width: 100%"></div></div>
-                  <span class="tech-card__meta">Design Systems &bull; 100%</span>
-                </div>
+                <!-- 4. CSS3 -->
+                <article class="tech-card" style="--tech-accent: rgba(56, 189, 248, 0.45)">
+                  <span class="edge-light" aria-hidden="true"></span>
+                  <div class="border-glow-inner">
+                    <div class="tech-card__mark">
+                    <img
+                      class="tech-card__logo"
+                      src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/css3/css3-original.svg"
+                      alt="CSS3 logo"
+                      loading="lazy"
+                    />
+                  </div>
+                  <h3 class="tech-card__name">CSS3</h3>
+                  </div>
+                </article>
 
-                <div class="tech-card" style="--tech-accent: #fb923c">
-                  <div class="tech-card__badge">&lt;/&gt;</div>
-                  <span class="tech-card__name">HTML5 &amp; CSS3</span>
-                  <div class="tech-card__level"><div class="tech-card__bar" style="width: 100%"></div></div>
-                  <span class="tech-card__meta">Modern Web &bull; 100%</span>
-                </div>
+                <!-- 5. Font Awesome -->
+                <article class="tech-card" style="--tech-accent: rgba(83, 141, 215, 0.5)">
+                  <span class="edge-light" aria-hidden="true"></span>
+                  <div class="border-glow-inner">
+                    <div class="tech-card__mark">
+                    <svg
+                      class="tech-card__logo"
+                      viewBox="0 0 64 64"
+                      fill="none"
+                      role="img"
+                      aria-label="Font Awesome logo"
+                    >
+                      <path
+                        d="M15 11.5C15 9.01 12.99 7 10.5 7C8.01 7 6 9.01 6 11.5C6 13.06 6.79 14.43 8 15.23V55C8 56.66 9.34 58 11 58C12.66 58 14 56.66 14 55V15.23C14.62 14.4 15 13.01 15 11.5Z"
+                        fill="#3b5e96"
+                      />
+                      <path
+                        d="M16 14.5C22.5 11.2 29.5 11.2 35.5 14.2C41.5 17.2 48.2 16.5 54 13.2C55.4 12.4 57 13.4 57 15V41.5C57 42.6 56.4 43.6 55.4 44.1C48.8 47.4 41.5 47.6 35.2 44.4C29.4 41.5 22.8 41.4 16 44.6V14.5Z"
+                        stroke="#528dd7"
+                        stroke-width="6"
+                        stroke-linejoin="round"
+                        fill="rgba(82, 141, 215, 0.14)"
+                      />
+                    </svg>
+                  </div>
+                  <h3 class="tech-card__name">Font Awesome</h3>
+                  </div>
+                </article>
 
-                <div class="tech-card" style="--tech-accent: #818cf8">
-                  <div class="tech-card__badge">PHP</div>
-                  <span class="tech-card__name">PHP</span>
-                  <div class="tech-card__level"><div class="tech-card__bar" style="width: 85%"></div></div>
-                  <span class="tech-card__meta">ERP Backend &bull; 85%</span>
-                </div>
+                <!-- 6. Python -->
+                <article class="tech-card" style="--tech-accent: rgba(52, 211, 153, 0.45)">
+                  <span class="edge-light" aria-hidden="true"></span>
+                  <div class="border-glow-inner">
+                    <div class="tech-card__mark">
+                    <img
+                      class="tech-card__logo"
+                      src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg"
+                      alt="Python logo"
+                      loading="lazy"
+                    />
+                  </div>
+                  <h3 class="tech-card__name">Python</h3>
+                  </div>
+                </article>
 
-                <div class="tech-card" style="--tech-accent: #60a5fa">
-                  <div class="tech-card__badge">SQL</div>
-                  <span class="tech-card__name">SQL &amp; PostgreSQL</span>
-                  <div class="tech-card__level"><div class="tech-card__bar" style="width: 100%"></div></div>
-                  <span class="tech-card__meta">Data &amp; Queries &bull; 100%</span>
-                </div>
+                <!-- 7. PHP -->
+                <article class="tech-card" style="--tech-accent: rgba(129, 140, 248, 0.45)">
+                  <span class="edge-light" aria-hidden="true"></span>
+                  <div class="border-glow-inner">
+                    <div class="tech-card__mark">
+                    <img
+                      class="tech-card__logo"
+                      src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/php/php-original.svg"
+                      alt="PHP logo"
+                      loading="lazy"
+                    />
+                  </div>
+                  <h3 class="tech-card__name">PHP</h3>
+                  </div>
+                </article>
 
-                <div class="tech-card" style="--tech-accent: #f87171">
-                  <div class="tech-card__badge">JV</div>
-                  <span class="tech-card__name">Java</span>
-                  <div class="tech-card__level"><div class="tech-card__bar" style="width: 80%"></div></div>
-                  <span class="tech-card__meta">OOP &amp; Systems &bull; 80%</span>
-                </div>
+                <!-- 8. MySQL -->
+                <article class="tech-card" style="--tech-accent: rgba(56, 189, 248, 0.45)">
+                  <span class="edge-light" aria-hidden="true"></span>
+                  <div class="border-glow-inner">
+                    <div class="tech-card__mark">
+                    <img
+                      class="tech-card__logo"
+                      src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mysql/mysql-original-wordmark.svg"
+                      alt="MySQL logo"
+                      loading="lazy"
+                    />
+                  </div>
+                  <h3 class="tech-card__name">MySQL</h3>
+                  </div>
+                </article>
 
-                <div class="tech-card" style="--tech-accent: #34d399">
-                  <div class="tech-card__badge">PY</div>
-                  <span class="tech-card__name">Python &amp; Django</span>
-                  <div class="tech-card__level"><div class="tech-card__bar" style="width: 76%"></div></div>
-                  <span class="tech-card__meta">APIs &amp; AI/ML &bull; 76%</span>
-                </div>
+                <!-- 9. Supabase -->
+                <article class="tech-card" style="--tech-accent: rgba(62, 207, 142, 0.48)">
+                  <span class="edge-light" aria-hidden="true"></span>
+                  <div class="border-glow-inner">
+                    <div class="tech-card__mark">
+                    <img
+                      class="tech-card__logo"
+                      src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/supabase/supabase-original.svg"
+                      alt="Supabase logo"
+                      loading="lazy"
+                    />
+                  </div>
+                  <h3 class="tech-card__name">Supabase</h3>
+                  </div>
+                </article>
 
-                <div class="tech-card" style="--tech-accent: #4ade80">
-                  <div class="tech-card__badge">ND</div>
-                  <span class="tech-card__name">Node.js</span>
-                  <div class="tech-card__level"><div class="tech-card__bar" style="width: 78%"></div></div>
-                  <span class="tech-card__meta">REST Services &bull; 78%</span>
-                </div>
+                <!-- 10. Firebase -->
+                <article class="tech-card" style="--tech-accent: rgba(251, 146, 60, 0.48)">
+                  <span class="edge-light" aria-hidden="true"></span>
+                  <div class="border-glow-inner">
+                    <div class="tech-card__mark">
+                    <img
+                      class="tech-card__logo"
+                      src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/firebase/firebase-original.svg"
+                      alt="Firebase logo"
+                      loading="lazy"
+                    />
+                  </div>
+                  <h3 class="tech-card__name">Firebase</h3>
+                  </div>
+                </article>
 
-                <div class="tech-card" style="--tech-accent: #a78bfa">
-                  <div class="tech-card__badge">AI</div>
-                  <span class="tech-card__name">Gemini API &amp; RAG</span>
-                  <div class="tech-card__level"><div class="tech-card__bar" style="width: 80%"></div></div>
-                  <span class="tech-card__meta">LLM Integration &bull; 80%</span>
-                </div>
+                <!-- 11. XAMPP -->
+                <article class="tech-card" style="--tech-accent: rgba(251, 122, 36, 0.5)">
+                  <span class="edge-light" aria-hidden="true"></span>
+                  <div class="border-glow-inner">
+                    <div class="tech-card__mark">
+                    <svg
+                      class="tech-card__logo"
+                      viewBox="0 0 64 64"
+                      fill="none"
+                      role="img"
+                      aria-label="XAMPP logo"
+                    >
+                      <rect x="4" y="4" width="56" height="56" rx="12" fill="#fb7a24" />
+                      <path
+                        d="M23.5 18.5C19.6 18.5 16.8 21.8 18.4 25.5C19.6 28.2 21.8 30.1 24 32C21.8 33.9 19.6 35.8 18.4 38.5C16.8 42.2 19.6 45.5 23.5 45.5C27.2 45.5 29.7 42.4 32 39.2C34.3 42.4 36.8 45.5 40.5 45.5C44.4 45.5 47.2 42.2 45.6 38.5C44.4 35.8 42.2 33.9 40 32C42.2 30.1 44.4 28.2 45.6 25.5C47.2 21.8 44.4 18.5 40.5 18.5C36.8 18.5 34.3 21.6 32 24.8C29.7 21.6 27.2 18.5 23.5 18.5Z"
+                        stroke="#ffffff"
+                        stroke-width="6.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </div>
+                  <h3 class="tech-card__name">XAMPP</h3>
+                  </div>
+                </article>
 
-                <div class="tech-card" style="--tech-accent: #38bdf8">
-                  <div class="tech-card__badge">Ps</div>
-                  <span class="tech-card__name">Photoshop &amp; UI</span>
-                  <div class="tech-card__level"><div class="tech-card__bar" style="width: 65%"></div></div>
-                  <span class="tech-card__meta">Visual Assets &bull; 65%</span>
-                </div>
+                <!-- 12. Git -->
+                <article class="tech-card" style="--tech-accent: rgba(240, 80, 50, 0.48)">
+                  <span class="edge-light" aria-hidden="true"></span>
+                  <div class="border-glow-inner">
+                    <div class="tech-card__mark">
+                    <img
+                      class="tech-card__logo"
+                      src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/git/git-original.svg"
+                      alt="Git logo"
+                      loading="lazy"
+                    />
+                  </div>
+                  <h3 class="tech-card__name">Git</h3>
+                  </div>
+                </article>
+
+                <!-- 13. GitHub -->
+                <article class="tech-card" style="--tech-accent: rgba(255, 255, 255, 0.42)">
+                  <span class="edge-light" aria-hidden="true"></span>
+                  <div class="border-glow-inner">
+                    <div class="tech-card__mark">
+                    <img
+                      class="tech-card__logo is-light"
+                      src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg"
+                      alt="GitHub logo"
+                      loading="lazy"
+                    />
+                  </div>
+                  <h3 class="tech-card__name">GitHub</h3>
+                  </div>
+                </article>
+
+                <!-- 14. Vite -->
+                <article class="tech-card" style="--tech-accent: rgba(168, 85, 247, 0.48)">
+                  <span class="edge-light" aria-hidden="true"></span>
+                  <div class="border-glow-inner">
+                    <div class="tech-card__mark">
+                    <img
+                      class="tech-card__logo"
+                      src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vitejs/vitejs-original.svg"
+                      alt="Vite logo"
+                      loading="lazy"
+                    />
+                  </div>
+                  <h3 class="tech-card__name">Vite</h3>
+                  </div>
+                </article>
+
+                <!-- 15. Vercel -->
+                <article class="tech-card" style="--tech-accent: rgba(255, 255, 255, 0.42)">
+                  <span class="edge-light" aria-hidden="true"></span>
+                  <div class="border-glow-inner">
+                    <div class="tech-card__mark">
+                    <img
+                      class="tech-card__logo is-light"
+                      src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vercel/vercel-original.svg"
+                      alt="Vercel logo"
+                      loading="lazy"
+                    />
+                  </div>
+                  <h3 class="tech-card__name">Vercel</h3>
+                  </div>
+                </article>
+
+                <!-- 16. Tailwind CSS -->
+                <article class="tech-card" style="--tech-accent: rgba(56, 189, 248, 0.45)">
+                  <span class="edge-light" aria-hidden="true"></span>
+                  <div class="border-glow-inner">
+                    <div class="tech-card__mark">
+                    <img
+                      class="tech-card__logo"
+                      src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tailwindcss/tailwindcss-original.svg"
+                      alt="Tailwind CSS logo"
+                      loading="lazy"
+                    />
+                  </div>
+                  <h3 class="tech-card__name">Tailwind CSS</h3>
+                  </div>
+                </article>
+
+                <!-- 17. PostgreSQL -->
+                <article class="tech-card" style="--tech-accent: rgba(96, 165, 250, 0.45)">
+                  <span class="edge-light" aria-hidden="true"></span>
+                  <div class="border-glow-inner">
+                    <div class="tech-card__mark">
+                    <img
+                      class="tech-card__logo"
+                      src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg"
+                      alt="PostgreSQL logo"
+                      loading="lazy"
+                    />
+                  </div>
+                  <h3 class="tech-card__name">PostgreSQL</h3>
+                  </div>
+                </article>
+
+                <!-- 18. Java -->
+                <article class="tech-card" style="--tech-accent: rgba(248, 113, 113, 0.45)">
+                  <span class="edge-light" aria-hidden="true"></span>
+                  <div class="border-glow-inner">
+                    <div class="tech-card__mark">
+                    <img
+                      class="tech-card__logo"
+                      src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/java/java-original.svg"
+                      alt="Java logo"
+                      loading="lazy"
+                    />
+                  </div>
+                  <h3 class="tech-card__name">Java</h3>
+                  </div>
+                </article>
+
+                <!-- 19. Node.js -->
+                <article class="tech-card" style="--tech-accent: rgba(74, 222, 128, 0.45)">
+                  <span class="edge-light" aria-hidden="true"></span>
+                  <div class="border-glow-inner">
+                    <div class="tech-card__mark">
+                    <img
+                      class="tech-card__logo"
+                      src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg"
+                      alt="Node.js logo"
+                      loading="lazy"
+                    />
+                  </div>
+                  <h3 class="tech-card__name">Node.js</h3>
+                  </div>
+                </article>
+
+                <!-- 20. Gemini AI -->
+                <article class="tech-card" style="--tech-accent: rgba(167, 139, 250, 0.48)">
+                  <span class="edge-light" aria-hidden="true"></span>
+                  <div class="border-glow-inner">
+                    <div class="tech-card__mark">
+                    <svg
+                      class="tech-card__logo"
+                      viewBox="0 0 64 64"
+                      fill="none"
+                      aria-label="Gemini AI logo"
+                      role="img"
+                    >
+                      <defs>
+                        <linearGradient id="gemini-spark-grad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+                          <stop offset="0%" stop-color="#38bdf8" />
+                          <stop offset="50%" stop-color="#818cf8" />
+                          <stop offset="100%" stop-color="#f472b6" />
+                        </linearGradient>
+                      </defs>
+                      <path
+                        d="M32 4C32 19.464 44.536 32 60 32C44.536 32 32 44.536 32 60C32 44.536 19.464 32 4 32C19.464 32 32 19.464 32 4Z"
+                        fill="url(#gemini-spark-grad)"
+                      />
+                    </svg>
+                  </div>
+                  <h3 class="tech-card__name">Gemini AI</h3>
+                  </div>
+                </article>
+
+                <!-- 21. Photoshop -->
+                <article class="tech-card" style="--tech-accent: rgba(56, 189, 248, 0.45)">
+                  <span class="edge-light" aria-hidden="true"></span>
+                  <div class="border-glow-inner">
+                    <div class="tech-card__mark">
+                    <img
+                      class="tech-card__logo"
+                      src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/photoshop/photoshop-original.svg"
+                      alt="Adobe Photoshop logo"
+                      loading="lazy"
+                    />
+                  </div>
+                  <h3 class="tech-card__name">Photoshop</h3>
+                  </div>
+                </article>
               </div>
             </div>
 
@@ -1464,6 +1752,6 @@
     </footer>
 
     <!-- Application Entry Module -->
-    <script type="module" src="assets/js/app.js"></script>
+    <script type="module" src="assets/js/app.js?v=20261224k"></script>
   </body>
 </html>

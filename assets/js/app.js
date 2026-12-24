@@ -118,10 +118,15 @@ function initLiquidGlassSurfaces() {
     svg.appendChild(localDefs);
     el.prepend(svg);
 
+    let lastW = 0;
+    let lastH = 0;
     const updateLensMap = () => {
       const rect = el.getBoundingClientRect();
       const w = Math.max(20, Math.round(rect.width));
       const h = Math.max(20, Math.round(rect.height));
+      if (w === lastW && h === lastH) return;
+      lastW = w;
+      lastH = h;
       const computedRx = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 24;
       const rx = Math.min(computedRx, w / 2, h / 2);
       const edge = Math.min(w, h) * (borderWidth * 0.5);
@@ -158,247 +163,352 @@ function initLiquidGlassSurfaces() {
 }
 
 /* ==========================================================================
-   2. Procedural Topographic Isoline Background (Organic Multi-Octave Contours)
+   2. Live Flowing Isobar Topographic Background (1:1 Port of alfari.my.id)
    ========================================================================== */
 function initTopographicBackground() {
   const canvas = document.getElementById('topo-canvas');
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
+  if (!ctx) return;
 
-  function hash2D(ix, iy) {
-    const n = Math.sin(ix * 127.1 + iy * 311.7) * 43758.5453123;
-    return n - Math.floor(n);
-  }
+  const BG_COLOR = '#010205';
+  const STROKE_DESKTOP = '#6e6a88';
+  const STROKE_MOBILE = '#7c7896';
+  const LEVELS = 13;
+  const CELL = 16;
+  const SPEED = 1.4;
+  const MAX_PIXELS = 4e6;
+  const FRAME_INTERVAL = 1000 / 24; // 24fps smooth contour drift — cuts GPU/SVG-backdrop recomposites by 60%
 
-  function valueNoise(x, y) {
-    const ix = Math.floor(x);
-    const iy = Math.floor(y);
-    const fx = x - ix;
-    const fy = y - iy;
-    const ux = fx * fx * (3 - 2 * fx);
-    const uy = fy * fy * (3 - 2 * fy);
-
-    const a = hash2D(ix, iy);
-    const b = hash2D(ix + 1, iy);
-    const c = hash2D(ix, iy + 1);
-    const d = hash2D(ix + 1, iy + 1);
-
-    return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
-  }
-
-  function elevationField(x, y) {
-    const s = 0.0034;
-    let nx = x * s;
-    let ny = y * s;
-    let val = 0;
-    let amp = 0.56;
-    for (let oct = 0; oct < 3; oct++) {
-      val += (valueNoise(nx + oct * 17.3, ny - oct * 11.9) * 2 - 1) * amp;
-      nx *= 2.05;
-      ny *= 2.05;
-      amp *= 0.45;
+  // Exact seeded Park-Miller PRNG + smoothstep 2D value noise from alfari.my.id
+  function createNoise(seed = 7) {
+    const perm = new Uint8Array(512);
+    const vals = new Float32Array(256);
+    let state = seed;
+    const rand = () => {
+      state = (state * 16807) % 2147483647;
+      return state / 2147483647;
+    };
+    const p = Array.from({ length: 256 }, (_, i) => i);
+    for (let i = p.length - 1; i > 0; --i) {
+      const j = Math.floor(rand() * (i + 1));
+      [p[i], p[j]] = [p[j], p[i]];
     }
-    return val;
+    for (let i = 0; i < 512; i += 1) perm[i] = p[i & 255];
+    for (let i = 0; i < vals.length; i += 1) vals[i] = rand();
+
+    const smooth = (t) => t * t * (3 - 2 * t);
+
+    return (x, y) => {
+      const ix = Math.floor(x);
+      const iy = Math.floor(y);
+      const fx = x - ix;
+      const fy = y - iy;
+      const a = vals[perm[(ix & 255) + perm[iy & 255]]];
+      const b = vals[perm[((ix + 1) & 255) + perm[iy & 255]]];
+      const c = vals[perm[(ix & 255) + perm[(iy + 1) & 255]]];
+      const d = vals[perm[((ix + 1) & 255) + perm[(iy + 1) & 255]]];
+      const ux = smooth(fx);
+      const uy = smooth(fy);
+      return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+    };
   }
 
-  function drawContours() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    canvas.width = Math.floor(w * dpr);
-    canvas.height = Math.floor(h * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
+  const noise = createNoise(7);
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mobileQuery = window.matchMedia('(max-width: 767px)');
+  let strokeColor = mobileQuery.matches ? STROKE_MOBILE : STROKE_DESKTOP;
 
-    const cell = 14;
-    const cols = Math.ceil(w / cell) + 1;
-    const rows = Math.ceil(h / cell) + 1;
-    const grid = new Float32Array(cols * rows);
+  let width = 1;
+  let height = 1;
+  let cols = 0;
+  let rows = 0;
+  let grid = new Float32Array(0);
+  let rafId = 0;
+  let lastDraw = 0;
+  let isScrolling = false;
+  let scrollTimer = 0;
+  const startTime = performance.now();
 
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        grid[r * cols + c] = elevationField(c * cell, r * cell);
+  function resize() {
+    const parent = canvas.parentElement;
+    const rect = parent ? parent.getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight };
+    width = Math.max(1, rect.width);
+    height = Math.max(1, rect.height);
+    const scale = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(MAX_PIXELS / (width * height)));
+    canvas.width = Math.max(1, Math.round(width * scale));
+    canvas.height = Math.max(1, Math.round(height * scale));
+    canvas.style.width = '100%';
+    canvas.style.height = '100%';
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    cols = Math.ceil(width / CELL) + 1;
+    rows = Math.ceil(height / CELL) + 1;
+    grid = new Float32Array(cols * rows);
+  }
+
+  function renderFrame(now) {
+    const t = (reducedMotion ? 30 : (now - startTime) / 1000) * SPEED;
+    let minVal = Infinity;
+    let maxVal = -Infinity;
+
+    for (let r = 0; r < rows; r += 1) {
+      const y = r * CELL;
+      const rowOffset = r * cols;
+      for (let c = 0; c < cols; c += 1) {
+        const x = c * CELL;
+        // Balanced diagonal tilt: keeps waves organic & sculptural with only occasional wide loops
+        const slope = (x / width) * 0.26 + (y / height) * 0.2;
+        const val =
+          slope +
+          noise(x * 0.00185 + t * 0.016, y * 0.00185 - t * 0.011) * 0.68 +
+          noise(x * 0.0041 - t * 0.016, y * 0.0041 + 40) * 0.24 +
+          noise(x * 0.0078, y * 0.0078 + t * 0.022) * 0.06;
+        grid[rowOffset + c] = val;
+        if (val < minVal) minVal = val;
+        if (val > maxVal) maxVal = val;
       }
     }
 
-    const levels = [-0.72, -0.56, -0.4, -0.24, -0.08, 0.08, 0.24, 0.4, 0.56, 0.72];
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = BG_COLOR;
+    ctx.fillRect(0, 0, width, height);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
+    ctx.strokeStyle = strokeColor;
 
-    levels.forEach((iso, idx) => {
+    const span = maxVal - minVal;
+    for (let level = 1; level < LEVELS; level += 1) {
+      const iso = minVal + (span * level) / LEVELS;
+      const isMajor = level % 4 === 0;
+      ctx.globalAlpha = isMajor ? 0.46 : 0.28;
+      ctx.lineWidth = isMajor ? 1.25 : 0.9;
       ctx.beginPath();
-      ctx.strokeStyle =
-        idx % 3 === 0 ? 'rgba(148, 163, 184, 0.115)' : 'rgba(120, 140, 175, 0.078)';
-      ctx.lineWidth = idx % 3 === 0 ? 1.2 : 0.95;
 
-      for (let r = 0; r < rows - 1; r++) {
-        const y0 = r * cell;
-        const y1 = (r + 1) * cell;
-        for (let c = 0; c < cols - 1; c++) {
-          const x0 = c * cell;
-          const x1 = (c + 1) * cell;
-
-          const tl = grid[r * cols + c];
-          const tr = grid[r * cols + c + 1];
-          const br = grid[(r + 1) * cols + c + 1];
-          const bl = grid[(r + 1) * cols + c];
-
-          let mask = 0;
-          if (tl >= iso) mask |= 8;
-          if (tr >= iso) mask |= 4;
-          if (br >= iso) mask |= 2;
-          if (bl >= iso) mask |= 1;
+      for (let r = 0; r < rows - 1; r += 1) {
+        const y0 = r * CELL;
+        const rowOffset = r * cols;
+        for (let c = 0; c < cols - 1; c += 1) {
+          const idx = rowOffset + c;
+          const tl = grid[idx];
+          const tr = grid[idx + 1];
+          const br = grid[idx + cols + 1];
+          const bl = grid[idx + cols];
+          const mask = (tl > iso ? 8 : 0) | (tr > iso ? 4 : 0) | (br > iso ? 2 : 0) | (bl > iso ? 1 : 0);
           if (mask === 0 || mask === 15) continue;
 
-          const interp = (v1, v2) => {
-            const denom = v2 - v1;
-            return Math.abs(denom) < 1e-5 ? 0.5 : (iso - v1) / denom;
-          };
-
-          const top = [x0 + interp(tl, tr) * cell, y0];
-          const right = [x1, y0 + interp(tr, br) * cell];
-          const bottom = [x0 + interp(bl, br) * cell, y1];
-          const left = [x0, y0 + interp(tl, bl) * cell];
-
-          const seg = (pA, pB) => {
-            ctx.moveTo(pA[0], pA[1]);
-            ctx.lineTo(pB[0], pB[1]);
-          };
+          const x0 = c * CELL;
+          const interp = (a, b) => (iso - a) / (b - a || 1e-6);
+          const topX = x0 + CELL * interp(tl, tr);
+          const rightY = y0 + CELL * interp(tr, br);
+          const botX = x0 + CELL * interp(bl, br);
+          const leftY = y0 + CELL * interp(tl, bl);
 
           switch (mask) {
             case 1:
             case 14:
-              seg(left, bottom);
+              ctx.moveTo(x0, leftY);
+              ctx.lineTo(botX, y0 + CELL);
               break;
             case 2:
             case 13:
-              seg(bottom, right);
+              ctx.moveTo(botX, y0 + CELL);
+              ctx.lineTo(x0 + CELL, rightY);
               break;
             case 3:
             case 12:
-              seg(left, right);
+              ctx.moveTo(x0, leftY);
+              ctx.lineTo(x0 + CELL, rightY);
               break;
             case 4:
             case 11:
-              seg(top, right);
-              break;
-            case 5:
-              seg(left, top);
-              seg(bottom, right);
+              ctx.moveTo(topX, y0);
+              ctx.lineTo(x0 + CELL, rightY);
               break;
             case 6:
             case 9:
-              seg(top, bottom);
+              ctx.moveTo(topX, y0);
+              ctx.lineTo(botX, y0 + CELL);
               break;
             case 7:
             case 8:
-              seg(left, top);
+              ctx.moveTo(x0, leftY);
+              ctx.lineTo(topX, y0);
+              break;
+            case 5:
+              ctx.moveTo(x0, leftY);
+              ctx.lineTo(topX, y0);
+              ctx.moveTo(botX, y0 + CELL);
+              ctx.lineTo(x0 + CELL, rightY);
               break;
             case 10:
-              seg(top, right);
-              seg(left, bottom);
+              ctx.moveTo(topX, y0);
+              ctx.lineTo(x0 + CELL, rightY);
+              ctx.moveTo(x0, leftY);
+              ctx.lineTo(botX, y0 + CELL);
               break;
           }
         }
       }
       ctx.stroke();
-    });
+    }
+    ctx.globalAlpha = 1;
   }
 
-  drawContours();
-  let resizeTimer = null;
-  window.addEventListener('resize', () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(drawContours, 160);
+  function loop(now) {
+    rafId = 0;
+    if (document.hidden) return;
+    if (!isScrolling && now - lastDraw >= FRAME_INTERVAL) {
+      lastDraw = now;
+      renderFrame(now);
+    }
+    rafId = window.requestAnimationFrame(loop);
+  }
+
+  function start() {
+    if (!reducedMotion && !document.hidden && !rafId) {
+      rafId = window.requestAnimationFrame(loop);
+    }
+  }
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      isScrolling = true;
+      clearTimeout(scrollTimer);
+      scrollTimer = window.setTimeout(() => {
+        isScrolling = false;
+      }, 120);
+    },
+    { passive: true }
+  );
+
+  resize();
+  renderFrame(performance.now());
+  start();
+
+  const ro = new ResizeObserver(() => {
+    resize();
+    renderFrame(performance.now());
+    start();
+  });
+  ro.observe(canvas.parentElement || document.body);
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) start();
+  });
+
+  mobileQuery.addEventListener('change', (e) => {
+    strokeColor = e.matches ? STROKE_MOBILE : STROKE_DESKTOP;
+    renderFrame(performance.now());
+    start();
   });
 }
 
 /* ==========================================================================
-   3. Web Audio API Ambient Pad + Tactile UI Sound Effects
+   3. Tactile Mechanical Click Sound Engine (1:1 Port of alfari.my.id)
    ========================================================================== */
 function createSoundController() {
   let audioCtx = null;
-  let isMuted = true;
-  let masterGain = null;
+  let isEnabled = true;
+  const VOLUME = 1;
+  const CLICK_DURATION = 0.03;
 
   function ensureContext() {
+    if (typeof window === 'undefined') return null;
     if (!audioCtx) {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) return null;
-      audioCtx = new AudioContextClass();
-      masterGain = audioCtx.createGain();
-      masterGain.gain.value = 0.0;
-      masterGain.connect(audioCtx.destination);
-
-      const freqs = [174.61, 220.0, 261.63, 329.63];
-      const filter = audioCtx.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.value = 520;
-      filter.connect(masterGain);
-
-      freqs.forEach((f, idx) => {
-        const osc = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
-        osc.frequency.value = f;
-        osc.detune.value = (idx - 1.5) * 4;
-        g.gain.value = 0.14;
-        osc.connect(g);
-        g.connect(filter);
-        osc.start();
-      });
+      if (AudioContextClass) audioCtx = new AudioContextClass();
     }
-    if (audioCtx.state === 'suspended') audioCtx.resume();
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
     return audioCtx;
   }
 
-  function playFx(kind) {
-    if (isMuted || !audioCtx) return;
-    const now = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
-    osc.connect(g);
-    g.connect(audioCtx.destination);
+  // Exact dual-band filtered noise click from alfari.my.id (crisp 1.8–16kHz snap + warm <1.6kHz thock)
+  function playMechanicalClick(ctx, time) {
+    const length = Math.ceil(ctx.sampleRate * CLICK_DURATION);
+    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    const attack = Math.max(1, Math.floor(ctx.sampleRate * 0.00015));
 
-    if (kind === 'grab') {
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(240, now);
-      osc.frequency.exponentialRampToValueAtTime(360, now + 0.07);
-      g.gain.setValueAtTime(0.06, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-      osc.start(now);
-      osc.stop(now + 0.085);
-    } else if (kind === 'release') {
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(320, now);
-      osc.frequency.exponentialRampToValueAtTime(170, now + 0.11);
-      g.gain.setValueAtTime(0.05, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-      osc.start(now);
-      osc.stop(now + 0.125);
-    } else if (kind === 'flip' || kind === 'tab') {
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(420, now);
-      osc.frequency.exponentialRampToValueAtTime(640, now + 0.09);
-      g.gain.setValueAtTime(0.055, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
-      osc.start(now);
-      osc.stop(now + 0.11);
+    for (let i = 0; i < length; i += 1) {
+      const env = Math.min(1, i / attack);
+      data[i] = (Math.random() * 2 - 1) * env;
     }
+
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+
+    // High snap band (1800Hz -> 16000Hz, 8ms decay)
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.setValueAtTime(1800, time);
+
+    const lpHigh = ctx.createBiquadFilter();
+    lpHigh.type = 'lowpass';
+    lpHigh.frequency.setValueAtTime(16000, time);
+
+    const gHigh = ctx.createGain();
+    gHigh.gain.setValueAtTime(VOLUME * 0.7, time);
+    gHigh.gain.exponentialRampToValueAtTime(0.001, time + 0.008);
+
+    // Warm body band (<1600Hz, 16ms decay)
+    const lpLow = ctx.createBiquadFilter();
+    lpLow.type = 'lowpass';
+    lpLow.frequency.setValueAtTime(1600, time);
+
+    const gLow = ctx.createGain();
+    gLow.gain.setValueAtTime(VOLUME * 0.25, time);
+    gLow.gain.exponentialRampToValueAtTime(0.001, time + 0.016);
+
+    src.connect(hp);
+    hp.connect(lpHigh);
+    lpHigh.connect(gHigh);
+    gHigh.connect(ctx.destination);
+
+    src.connect(lpLow);
+    lpLow.connect(gLow);
+    gLow.connect(ctx.destination);
+
+    src.start(time);
+    src.stop(time + CLICK_DURATION);
+  }
+
+  function playFx(kind = 'click', force = false) {
+    if (!isEnabled && !force) return;
+    try {
+      const ctx = ensureContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      if (kind === 'hover') {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(800, now);
+        osc.frequency.exponentialRampToValueAtTime(400, now + 0.04);
+        g.gain.setValueAtTime(0.04, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.04);
+        return;
+      }
+
+      playMechanicalClick(ctx, now);
+    } catch (_) {}
   }
 
   function toggle() {
-    const ctx = ensureContext();
-    if (!ctx) return false;
-    isMuted = !isMuted;
-    const now = ctx.currentTime;
-    masterGain.gain.cancelScheduledValues(now);
-    masterGain.gain.setTargetAtTime(isMuted ? 0.0 : 0.42, now, 0.25);
-    if (!isMuted) playFx('tab');
-    return !isMuted;
+    isEnabled = !isEnabled;
+    // Play crisp tactile click when turning sound ON
+    if (isEnabled) playFx('click', true);
+    return isEnabled;
   }
 
-  return { toggle, playFx, getContext: ensureContext };
+  return { toggle, playFx, isEnabled: () => isEnabled, getContext: ensureContext };
 }
 
 /* ==========================================================================
@@ -716,6 +826,8 @@ function initScrollspyAndReveal() {
   const sections = Array.from(document.querySelectorAll('main > section[id]'));
 
   if (CSS.supports('scroll-target-group: auto')) {
+    // Ensure no fallback class stays stuck when native :target-current is active
+    navLinks.forEach((link) => link.classList.remove('target-current'));
     const syncAria = () => {
       const currentLink = document.querySelector('.pill-nav a:target-current');
       navLinks.forEach((link) => {
@@ -726,6 +838,7 @@ function initScrollspyAndReveal() {
     syncAria();
     document.addEventListener('scrollend', syncAria, { passive: true });
   } else {
+    navLinks[0]?.classList.add('target-current');
     const spyObserver = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -1212,10 +1325,62 @@ function initContactAndGuestbook() {
 }
 
 /* ==========================================================================
+   10. Interactive Pointer-Following BorderGlow for Tech Stack Cards
+   ========================================================================== */
+function initBorderGlowCards() {
+  const cards = document.querySelectorAll('.tech-card');
+  if (!cards.length) return;
+
+  cards.forEach((card) => {
+    if (!card.querySelector(':scope > .edge-light')) {
+      const edgeLight = document.createElement('span');
+      edgeLight.className = 'edge-light';
+      edgeLight.setAttribute('aria-hidden', 'true');
+      card.prepend(edgeLight);
+    }
+  });
+
+  const updateCardGlow = (card, e) => {
+    const rect = card.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const cx = rect.width / 2;
+    const cy = rect.height / 2;
+    const dx = e.clientX - rect.left - cx;
+    const dy = e.clientY - rect.top - cy;
+
+    const kx = dx === 0 ? Infinity : cx / Math.abs(dx);
+    const ky = dy === 0 ? Infinity : cy / Math.abs(dy);
+    const rawProximity = Math.min(Math.max(1 / Math.min(kx, ky), 0), 1);
+    const edgeOpacity = Math.min(1, 0.55 + rawProximity * 0.45);
+    const colorOpacity = Math.min(1, Math.max(0.35, (rawProximity * 100 - 15) / 85));
+    const angle =
+      dx === 0 && dy === 0 ? 315 : ((180 / Math.PI) * Math.atan2(dy, dx) + 450) % 360;
+
+    card.style.setProperty('--edge-opacity', edgeOpacity.toFixed(3));
+    card.style.setProperty('--color-opacity', colorOpacity.toFixed(3));
+    card.style.setProperty('--cursor-angle', `${angle.toFixed(3)}deg`);
+  };
+
+  document.addEventListener(
+    'pointermove',
+    (e) => {
+      const card = e.target.closest?.('.tech-card');
+      if (card) updateCardGlow(card, e);
+    },
+    { passive: true }
+  );
+
+  cards.forEach((card) => {
+    card.addEventListener('pointerenter', (e) => updateCardGlow(card, e), { passive: true });
+  });
+}
+
+/* ==========================================================================
    Boot Everything on DOM Ready
    ========================================================================== */
-document.addEventListener('DOMContentLoaded', () => {
+function bootApp() {
   initLiquidGlassSurfaces();
+  initBorderGlowCards();
   initTopographicBackground();
   initTypewriter();
   initScrollspyAndReveal();
@@ -1228,15 +1393,26 @@ document.addEventListener('DOMContentLoaded', () => {
   const iconMuted = document.getElementById('icon-sound-off');
   const iconActive = document.getElementById('icon-sound-on');
 
-  soundBtn?.addEventListener('click', () => {
+  soundBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
     const active = sound.toggle();
     soundBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
-    soundBtn.setAttribute('aria-label', active ? 'Mute ambient sound' : 'Enable ambient sound');
+    soundBtn.setAttribute('aria-label', active ? 'Mute click sounds' : 'Enable click sounds');
     if (iconMuted && iconActive) {
       iconMuted.style.display = active ? 'none' : 'block';
       iconActive.style.display = active ? 'block' : 'none';
     }
   });
+
+  // Global tactile click sound on interactive controls (links, buttons, tabs, folders) like alfari.my.id
+  document.addEventListener(
+    'pointerdown',
+    (e) => {
+      const target = e.target.closest?.('a, button:not(#sound-toggle), .glass-folder, [role="tab"]');
+      if (target) sound.playFx('click');
+    },
+    { passive: true }
+  );
 
   initShowcaseTabsAndFolders((fx) => sound.playFx(fx));
 
@@ -1245,4 +1421,10 @@ document.addEventListener('DOMContentLoaded', () => {
     hintEl: document.getElementById('lanyard-hint'),
     onInteractSound: (fx) => sound.playFx(fx)
   });
-});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootApp);
+} else {
+  bootApp();
+}

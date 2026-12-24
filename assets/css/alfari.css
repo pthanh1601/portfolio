@@ -4,7 +4,7 @@
    ========================================================================== */
 
 :root {
-  --bg-base: #04060c;
+  --bg-base: #010205;
   --bg-elevated: #0a0e1a;
   --bg-card: rgba(14, 19, 34, 0.46);
   --bg-card-hover: rgba(20, 28, 50, 0.62);
@@ -176,8 +176,6 @@ body {
 
 /* Interactive cursor-following specular liquid reflection across cards */
 .glass-card,
-.project-card,
-.tech-card,
 .journey-card,
 .music-showcase {
   position: relative;
@@ -199,8 +197,6 @@ body {
 }
 
 .glass-card::after,
-.project-card::after,
-.tech-card::after,
 .journey-card::after {
   content: '';
   position: absolute;
@@ -217,8 +213,6 @@ body {
 }
 
 .glass-card:hover::after,
-.project-card:hover::after,
-.tech-card:hover::after,
 .journey-card:hover::after {
   opacity: 1;
 }
@@ -238,39 +232,40 @@ body {
   width: 100%;
   height: 100%;
   display: block;
-  opacity: 0.95;
+  opacity: 1;
 }
 
 .ambient-glow {
   position: fixed;
   border-radius: 50%;
-  filter: blur(135px);
   pointer-events: none;
   z-index: 0;
+  opacity: 0.45;
+  will-change: auto;
 }
 
 .ambient-glow--1 {
-  width: min(540px, 85vw);
-  height: min(540px, 85vw);
-  top: -120px;
-  left: -140px;
-  background: radial-gradient(circle, rgba(37, 99, 235, 0.16) 0%, transparent 70%);
+  width: min(760px, 95vw);
+  height: min(760px, 95vw);
+  top: -220px;
+  left: -220px;
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.14) 0%, rgba(37, 99, 235, 0.04) 40%, transparent 72%);
 }
 
 .ambient-glow--2 {
-  width: min(600px, 90vw);
-  height: min(600px, 90vw);
-  top: 18%;
-  right: -160px;
-  background: radial-gradient(circle, rgba(29, 78, 216, 0.14) 0%, transparent 72%);
+  width: min(820px, 100vw);
+  height: min(820px, 100vw);
+  top: 12%;
+  right: -260px;
+  background: radial-gradient(circle, rgba(29, 78, 216, 0.12) 0%, rgba(29, 78, 216, 0.03) 42%, transparent 74%);
 }
 
 .ambient-glow--3 {
-  width: min(520px, 85vw);
-  height: min(520px, 85vw);
-  bottom: 8%;
-  left: 20%;
-  background: radial-gradient(circle, rgba(59, 130, 246, 0.09) 0%, transparent 70%);
+  width: min(720px, 95vw);
+  height: min(720px, 95vw);
+  bottom: -80px;
+  left: 16%;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.08) 0%, rgba(59, 130, 246, 0.02) 40%, transparent 72%);
 }
 
 main,
@@ -1597,6 +1592,18 @@ footer {
 .tabpanel-slot {
   grid-area: 1 / 1;
   min-width: 0;
+  position: relative;
+  z-index: 2;
+}
+
+/* Critical: hidden="until-found" uses content-visibility:hidden (not display:none),
+   so stacked grid panels MUST disable pointer-events or they block :hover on active tabs! */
+.tabpanel-slot[hidden] {
+  pointer-events: none;
+  visibility: hidden;
+  height: 0;
+  overflow: hidden;
+  z-index: -1;
 }
 
 .projects-grid {
@@ -1606,36 +1613,78 @@ footer {
 }
 
 .project-card {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   padding: 1.1rem;
-  border-radius: 22px;
-  transition: border-color 0.28s ease, transform 0.28s ease, box-shadow 0.28s ease;
+  border-radius: 18px;
+  cursor: default;
+  background:
+    radial-gradient(at 100% 0, rgba(59, 130, 246, 0.075), transparent 42%),
+    linear-gradient(145deg, rgba(13, 18, 29, 0.9), rgba(7, 10, 17, 0.88));
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.28);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.project-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Exact Alfari diagonal glass shine sweep on project card hover */
+.project-card::after {
+  content: '';
+  position: absolute;
+  inset: -100%;
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    transparent 44%,
+    rgba(255, 255, 255, 0.12) 47%,
+    rgba(191, 219, 254, 0.42) 50%,
+    rgba(255, 255, 255, 0.12) 53%,
+    transparent 56%
+  );
+}
+
+@keyframes portfolio-project-shine {
+  0% {
+    opacity: 0;
+    transform: translate(-20%, -20%);
+  }
+  14% {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+    transform: translate(20%, 20%);
+  }
 }
 
 .project-card:hover {
-  border-color: var(--border-blue);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.32),
-    0 22px 44px -16px rgba(0, 0, 0, 0.72),
-    0 0 28px rgba(37, 99, 235, 0.18);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .project-card:hover {
-    transform: translateY(-5px);
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .project-card:hover::after {
+    animation: 0.85s ease-out portfolio-project-shine;
   }
   .project-card:hover .project-card__thumb img {
-    transform: scale(1.05);
+    transform: scale(1.06);
   }
 }
 
 .project-card__thumb {
   position: relative;
-  border-radius: 14px;
+  border-radius: 11px;
   overflow: hidden;
   aspect-ratio: 16 / 10;
-  background: #070b15;
+  background: #000000;
   border: 1px solid rgba(255, 255, 255, 0.08);
   margin-bottom: 1.1rem;
 }
@@ -1644,8 +1693,10 @@ footer {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
   display: block;
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: scale(1.03);
+  transition: transform 0.25s ease;
 }
 
 .project-card__date {
@@ -1727,46 +1778,245 @@ footer {
 .details-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.45rem 0.9rem;
-  border-radius: 11px;
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
-  color: #e2e8f0;
+  gap: 0.5rem;
+  padding: 0.5rem 1.05rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: #e7e7f1;
   font-family: inherit;
-  font-size: 0.83rem;
+  font-size: 0.86rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease, color 0.2s ease;
 }
 
 .details-btn:hover {
-  background: linear-gradient(160deg, rgba(59, 130, 246, 0.3), rgba(37, 99, 235, 0.16));
-  border-color: rgba(147, 197, 253, 0.45);
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.18);
   color: #ffffff;
 }
 
-/* Tech Stack Grid */
+.details-btn:active {
+  transform: scale(0.97);
+}
+
+.details-btn:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 3px;
+}
+
+/* Tech Stack Grid — Exact Alfari 6-Column BorderGlow Showcase */
 .tech-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 155px), 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(14px, 2.2vw, 24px);
+}
+
+@media (max-width: 1120px) {
+  .tech-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .tech-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .tech-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
 }
 
 .tech-card {
-  padding: 1.15rem 1rem;
-  border-radius: 18px;
+  --edge-opacity: 0.95;
+  --color-opacity: 0.85;
+  --cursor-angle: 315deg;
+  --border-radius: 20px;
+  --glow-padding: 28px;
+  --cone-spread: 23;
+  --fill-opacity: 0.5;
+  --card-bg: rgba(14, 22, 37, 0.9);
+  --glow-color: rgba(255, 246, 224, 1);
+  --glow-color-60: rgba(255, 236, 194, 1);
+  --glow-color-50: rgba(248, 224, 170, 1);
+  --glow-color-40: rgba(245, 218, 163, 0.92);
+  --glow-color-30: rgba(245, 218, 163, 0.72);
+  --glow-color-20: rgba(245, 218, 163, 0.48);
+  --glow-color-10: rgba(245, 218, 163, 0.26);
+  --gradient-one: radial-gradient(at 80% 55%, #c084fc 0px, transparent 50%);
+  --gradient-two: radial-gradient(at 69% 34%, #f472b6 0px, transparent 50%);
+  --gradient-three: radial-gradient(at 8% 6%, #38bdf8 0px, transparent 50%);
+  --gradient-four: radial-gradient(at 41% 38%, #c084fc 0px, transparent 50%);
+  --gradient-five: radial-gradient(at 86% 85%, #f472b6 0px, transparent 50%);
+  --gradient-six: radial-gradient(at 82% 18%, #38bdf8 0px, transparent 50%);
+  --gradient-seven: radial-gradient(at 51% 4%, #f472b6 0px, transparent 50%);
+  --gradient-base: linear-gradient(#c084fc 0 100%);
+
+  position: relative;
+  display: grid;
+  isolation: isolate;
+  overflow: visible;
+  transform: translateZ(0.01px);
+  border-radius: var(--border-radius);
+  background: var(--card-bg);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.1),
+    0 2px 4px rgba(0, 0, 0, 0.1),
+    0 4px 8px rgba(0, 0, 0, 0.1),
+    0 8px 16px rgba(0, 0, 0, 0.1),
+    0 16px 32px rgba(0, 0, 0, 0.1),
+    0 32px 64px rgba(0, 0, 0, 0.1);
+  min-height: 180px;
+  transition: transform 0.25s ease;
+}
+
+.tech-card > .border-glow-inner {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  min-height: inherit;
+  padding: 20px 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   text-align: center;
-  gap: 0.6rem;
-  transition: border-color 0.24s ease, transform 0.24s ease;
+  gap: 14px;
 }
 
-.tech-card:hover {
-  border-color: var(--border-blue);
+.tech-card::before,
+.tech-card::after,
+.tech-card > .edge-light {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  transition: opacity 0.25s ease-out;
+  pointer-events: none;
+}
+
+.tech-card:not(:hover):not(.sweep-active)::before,
+.tech-card:not(:hover):not(.sweep-active)::after,
+.tech-card:not(:hover):not(.sweep-active) > .edge-light {
+  opacity: 0;
+  transition: opacity 0.75s ease-in-out;
+}
+
+/* Layer 1: Multi-color mesh conic border */
+.tech-card::before {
+  inset: -1px;
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(var(--card-bg) 0 100%) padding-box,
+    linear-gradient(rgba(255, 255, 255, 0) 0% 100%) border-box,
+    var(--gradient-one) border-box,
+    var(--gradient-two) border-box,
+    var(--gradient-three) border-box,
+    var(--gradient-four) border-box,
+    var(--gradient-five) border-box,
+    var(--gradient-six) border-box,
+    var(--gradient-seven) border-box,
+    var(--gradient-base) border-box;
+  -webkit-mask-image: conic-gradient(
+    from var(--cursor-angle) at center,
+    #000 calc(var(--cone-spread) * 1%),
+    transparent calc((var(--cone-spread) + 15) * 1%),
+    transparent calc((100 - var(--cone-spread) - 15) * 1%),
+    #000 calc((100 - var(--cone-spread)) * 1%)
+  );
+  mask-image: conic-gradient(
+    from var(--cursor-angle) at center,
+    #000 calc(var(--cone-spread) * 1%),
+    transparent calc((var(--cone-spread) + 15) * 1%),
+    transparent calc((100 - var(--cone-spread) - 15) * 1%),
+    #000 calc((100 - var(--cone-spread)) * 1%)
+  );
+  opacity: var(--color-opacity, 0.85);
+}
+
+/* Layer 2: Soft-light inner ambient mesh tint */
+.tech-card::after {
+  border: 1px solid transparent;
+  background:
+    var(--gradient-one) padding-box,
+    var(--gradient-two) padding-box,
+    var(--gradient-three) padding-box,
+    var(--gradient-four) padding-box,
+    var(--gradient-five) padding-box,
+    var(--gradient-six) padding-box,
+    var(--gradient-seven) padding-box,
+    var(--gradient-base) padding-box;
+  -webkit-mask-image:
+    linear-gradient(to bottom, #000, #000),
+    radial-gradient(ellipse at 50% 50%, #000 40%, transparent 65%),
+    radial-gradient(ellipse at 66% 66%, #000 5%, transparent 40%),
+    radial-gradient(ellipse at 33% 33%, #000 5%, transparent 40%),
+    radial-gradient(ellipse at 66% 33%, #000 5%, transparent 40%),
+    radial-gradient(ellipse at 33% 66%, #000 5%, transparent 40%),
+    conic-gradient(from var(--cursor-angle) at center, transparent 5%, #000 15%, #000 85%, transparent 95%);
+  mask-image:
+    linear-gradient(to bottom, #000, #000),
+    radial-gradient(ellipse at 50% 50%, #000 40%, transparent 65%),
+    radial-gradient(ellipse at 66% 66%, #000 5%, transparent 40%),
+    radial-gradient(ellipse at 33% 33%, #000 5%, transparent 40%),
+    radial-gradient(ellipse at 66% 33%, #000 5%, transparent 40%),
+    radial-gradient(ellipse at 33% 66%, #000 5%, transparent 40%),
+    conic-gradient(from var(--cursor-angle) at center, transparent 5%, #000 15%, #000 85%, transparent 95%);
+  -webkit-mask-composite: source-out, source-over, source-over, source-over, source-over, source-over;
+  mask-composite: subtract, add, add, add, add, add;
+  mix-blend-mode: screen;
+  opacity: calc(0.45 * var(--color-opacity, 0.9));
+}
+
+/* Layer 3: Intense plus-lighter outer & inner edge halo */
+.tech-card > .edge-light {
+  z-index: 1;
+  inset: calc(var(--glow-padding) * -1);
+  -webkit-mask-image: conic-gradient(
+    from var(--cursor-angle) at center,
+    #000 4%,
+    transparent 14%,
+    transparent 86%,
+    #000 96%
+  );
+  mask-image: conic-gradient(
+    from var(--cursor-angle) at center,
+    #000 4%,
+    transparent 14%,
+    transparent 86%,
+    #000 96%
+  );
+  mix-blend-mode: plus-lighter;
+  opacity: var(--edge-opacity, 0.95);
+  pointer-events: none;
+}
+
+.tech-card > .edge-light::before {
+  content: '';
+  position: absolute;
+  inset: var(--glow-padding);
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px var(--glow-color),
+    inset 0 0 1px var(--glow-color-60),
+    inset 0 0 3px var(--glow-color-50),
+    inset 0 0 6px var(--glow-color-40),
+    inset 0 0 15px var(--glow-color-30),
+    inset 0 0 25px 2px var(--glow-color-20),
+    inset 0 0 50px 2px var(--glow-color-10),
+    0 0 1px var(--glow-color-60),
+    0 0 3px var(--glow-color-50),
+    0 0 6px var(--glow-color-40),
+    0 0 15px var(--glow-color-30),
+    0 0 25px 2px var(--glow-color-20),
+    0 0 50px 2px var(--glow-color-10);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1775,43 +2025,55 @@ footer {
   }
 }
 
-.tech-card__badge {
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
-  font-size: 1.35rem;
-  font-weight: 800;
-  color: var(--tech-accent, #60a5fa);
+@media (prefers-reduced-motion: reduce) {
+  .tech-card::before,
+  .tech-card::after,
+  .tech-card > .edge-light {
+    transition: none;
+  }
+}
+
+.tech-card__mark {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+}
+
+.tech-card__logo {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 0 12px rgba(96, 165, 250, 0.18));
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+.tech-card__logo.is-light {
+  filter: brightness(0) invert(1) drop-shadow(0 0 12px rgba(255, 255, 255, 0.16));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tech-card:hover .tech-card__logo {
+    transform: scale(1.08);
+    filter: drop-shadow(0 0 16px var(--tech-accent, rgba(96, 165, 250, 0.45)));
+  }
+  .tech-card:hover .tech-card__logo.is-light {
+    transform: scale(1.08);
+    filter: brightness(0) invert(1) drop-shadow(0 0 16px rgba(255, 255, 255, 0.45));
+  }
 }
 
 .tech-card__name {
-  font-size: 0.92rem;
+  font-size: clamp(0.95rem, 1.15vw, 1.08rem);
   font-weight: 700;
-  color: #f8fafc;
-}
-
-.tech-card__level {
-  width: 100%;
-  height: 5px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  overflow: hidden;
-}
-
-.tech-card__bar {
-  height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #2563eb, #60a5fa);
+  color: #d8deeb;
+  line-height: 1.3;
+  margin: 0;
 }
 
 .tech-card__meta {
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   color: var(--text-muted);
   font-family: var(--font-mono);
 }
