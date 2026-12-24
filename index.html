@@ -32,7 +32,7 @@
     />
 
     <!-- Main Portfolio Stylesheet -->
-    <link rel="stylesheet" href="assets/css/alfari.css?v=20261224z17" />
+    <link rel="stylesheet" href="assets/css/alfari.css?v=20261224z22" />
 
     <!-- ES Module Import Map for Three.js -->
     <script type="importmap">
@@ -93,6 +93,8 @@
         data-lg-blur="11"
         data-lg-displace="0"
       >
+        <a href="#home" class="mobile-brand" aria-label="PhuThanh Home">PhuThanh<span>.</span></a>
+
         <nav class="pill-nav" aria-label="Primary">
           <a href="#home" class="pill-nav__link" aria-current="true">Home</a>
           <a href="#about" class="pill-nav__link">About</a>
@@ -195,7 +197,95 @@
             <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
           </svg>
         </button>
+
+        <button
+          type="button"
+          id="mobile-menu-toggle"
+          class="sound-btn mobile-menu-btn"
+          aria-expanded="false"
+          aria-controls="mobile-nav-drawer"
+          aria-label="Open navigation menu"
+        >
+          <svg
+            id="icon-menu-open"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.1"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+          <svg
+            id="icon-menu-close"
+            style="display: none"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.1"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+          </svg>
+        </button>
       </div>
+
+      <!-- Mobile Liquid-Glass Dropdown Menu (matches alfari.my.id mobile drawer) -->
+      <nav
+        id="mobile-nav-drawer"
+        class="mobile-nav-drawer liquid-surface"
+        data-liquid-glass
+        data-lg-scale="-180"
+        data-lg-border="0.07"
+        data-lg-blur="11"
+        data-lg-displace="0"
+        aria-label="Mobile navigation"
+        hidden
+      >
+        <a href="#home" class="mobile-nav-link is-active" data-mobile-section="home">
+          <span>Home</span>
+          <span class="mobile-nav-dot" aria-hidden="true"></span>
+        </a>
+        <a href="#about" class="mobile-nav-link" data-mobile-section="about">
+          <span>About</span>
+          <span class="mobile-nav-dot" aria-hidden="true"></span>
+        </a>
+        <a href="#portfolio" class="mobile-nav-link" data-mobile-section="portfolio">
+          <span>Portfolio</span>
+          <span class="mobile-nav-dot" aria-hidden="true"></span>
+        </a>
+        <a href="#contact" class="mobile-nav-link" data-mobile-section="contact">
+          <span>Contact</span>
+          <span class="mobile-nav-dot" aria-hidden="true"></span>
+        </a>
+        <div class="mobile-nav-divider" aria-hidden="true"></div>
+        <a href="#contact" class="btn btn--primary mobile-nav-cta">
+          <span>Contact Me</span>
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </a>
+      </nav>
     </header>
 
     <main>
@@ -1974,6 +2064,6 @@
     </footer>
 
     <!-- Application Entry Module -->
-    <script type="module" src="assets/js/app.js?v=20261224z17"></script>
+    <script type="module" src="assets/js/app.js?v=20261224z22"></script>
   </body>
 </html>

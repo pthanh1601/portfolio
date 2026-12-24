@@ -21,13 +21,16 @@ function initLiquidGlassSurfaces() {
 
   if (!surfaces.length) return;
 
-  // Feature-detect Chromium SVG backdrop-filter refraction support (desktop only — avoids mobile GPU jank)
+  // Feature-detect Chromium SVG backdrop-filter refraction support
+  // (Check window.chrome so Chrome DevTools iPhone emulation isn't mistaken for Safari!)
   const ua = navigator.userAgent;
-  const isSafari = /AppleWebKit/.test(ua) && !/Chrome|Chromium|Edg\//.test(ua);
+  const isRealSafari =
+    /AppleWebKit/.test(ua) &&
+    !/Chrome|Chromium|Edg\//.test(ua) &&
+    typeof window.chrome === 'undefined';
   const isFirefox = /Firefox\//.test(ua);
-  const isMobileViewport = window.matchMedia('(max-width: 768px), (hover: none)').matches;
   let supportsSvgBackdrop = false;
-  if (!isSafari && !isFirefox && !isMobileViewport) {
+  if (!isRealSafari && !isFirefox) {
     const probe = document.createElement('div');
     probe.style.backdropFilter = 'url(#lg-probe)';
     supportsSvgBackdrop = probe.style.backdropFilter !== '';
@@ -123,8 +126,9 @@ function initLiquidGlassSurfaces() {
     let lastH = 0;
     const updateLensMap = () => {
       const rect = el.getBoundingClientRect();
-      const w = Math.max(20, Math.round(rect.width));
-      const h = Math.max(20, Math.round(rect.height));
+      if (rect.width < 10 || rect.height < 10) return;
+      const w = Math.round(rect.width);
+      const h = Math.round(rect.height);
       if (w === lastW && h === lastH) return;
       lastW = w;
       lastH = h;
@@ -157,6 +161,17 @@ function initLiquidGlassSurfaces() {
       el.classList.add('has-svg-refraction');
     };
 
+    let mapRevision = 0;
+    el._updateLiquidGlass = () => {
+      lastW = 0;
+      lastH = 0;
+      mapRevision += 1;
+      const nextId = `${filterId}-r${mapRevision}`;
+      filter.setAttribute('id', nextId);
+      el.style.setProperty('--lg-filter', `url(#${nextId})`);
+      updateLensMap();
+      el.style.setProperty('--lg-filter', `url(#${nextId})`);
+    };
     updateLensMap();
     const ro = new ResizeObserver(updateLensMap);
     ro.observe(el);
@@ -1435,6 +1450,70 @@ function bootApp() {
     },
     { passive: true }
   );
+
+  // Mobile Hamburger Dropdown Menu (matches alfari.my.id mobile drawer)
+  const menuBtn = document.getElementById('mobile-menu-toggle');
+  const menuDrawer = document.getElementById('mobile-nav-drawer');
+  const iconMenuOpen = document.getElementById('icon-menu-open');
+  const iconMenuClose = document.getElementById('icon-menu-close');
+  const mobileLinks = Array.from(document.querySelectorAll('.mobile-nav-link'));
+
+  if (menuBtn && menuDrawer) {
+    const setMenuOpen = (open) => {
+      menuDrawer.hidden = !open;
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      menuBtn.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+      if (iconMenuOpen && iconMenuClose) {
+        iconMenuOpen.style.display = open ? 'none' : 'block';
+        iconMenuClose.style.display = open ? 'block' : 'none';
+      }
+      if (open) {
+        menuDrawer._updateLiquidGlass?.();
+      }
+    };
+
+    menuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setMenuOpen(menuDrawer.hidden);
+    });
+
+    menuDrawer.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        const sec = link.getAttribute('data-mobile-section');
+        if (sec) {
+          mobileLinks.forEach((l) => l.classList.toggle('is-active', l === link));
+        }
+        setMenuOpen(false);
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!menuDrawer.hidden && !menuDrawer.contains(e.target) && !menuBtn.contains(e.target)) {
+        setMenuOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !menuDrawer.hidden) setMenuOpen(false);
+    });
+
+    // Sync active cyan dot in mobile drawer with current scrolled section
+    const sectionEls = Array.from(document.querySelectorAll('main > section[id]'));
+    const mobileSpy = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const id = entry.target.getAttribute('id');
+            mobileLinks.forEach((l) =>
+              l.classList.toggle('is-active', l.getAttribute('data-mobile-section') === id)
+            );
+          }
+        });
+      },
+      { rootMargin: '-45% 0px -45% 0px', threshold: 0 }
+    );
+    sectionEls.forEach((s) => mobileSpy.observe(s));
+  }
 
   initShowcaseTabsAndFolders((fx) => sound.playFx(fx));
 
