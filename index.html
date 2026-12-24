@@ -19,7 +19,7 @@
     />
 
     <!-- Main Portfolio Stylesheet -->
-    <link rel="stylesheet" href="assets/css/alfari.css?v=20261224k" />
+    <link rel="stylesheet" href="assets/css/alfari.css?v=20261224r" />
 
     <!-- ES Module Import Map for Three.js -->
     <script type="importmap">
@@ -711,15 +711,130 @@
               </a>
             </div>
 
-            <!-- Right Official Playable Dark Spotify Playlist Embed (This Is The Weeknd) -->
+            <!-- Right Custom Responsive Dark Spotify Player (Real The Weeknd Audio Previews) -->
             <div class="spotify-shell">
-              <iframe
-                class="spotify-embed-frame"
-                src="https://open.spotify.com/embed/playlist/37i9dQZF1DX6bnzK9KPvrz?utm_source=generator&amp;theme=0"
-                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                loading="lazy"
-                title="This Is The Weeknd — Spotify Playlist"
-              ></iframe>
+              <div class="spotify-card" role="region" aria-label="This Is The Weeknd music player">
+                <div class="spotify-card__top">
+                  <div class="spotify-cover">
+                    <img
+                      id="sp-cover-img"
+                      src="https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/03/e1/67/03e167d6-ee05-eb32-55e9-c5040f55a8bf/20UMGIM21166.rgb.jpg/300x300bb.jpg"
+                      alt="The Weeknd album cover"
+                    />
+                  </div>
+
+                  <div class="spotify-info">
+                    <span class="spotify-logo-mark" aria-hidden="true">
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                          d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.72 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"
+                        />
+                      </svg>
+                    </span>
+
+                    <h4 class="spotify-info__title">This Is The Weeknd</h4>
+                    <div class="spotify-info__meta">
+                      <span class="spotify-preview-tag">Preview</span>
+                      <span id="sp-now-playing">The Weeknd &bull; Spotify</span>
+                    </div>
+
+                    <a
+                      href="https://open.spotify.com/playlist/37i9dQZF1DX6bnzK9KPvrz"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="spotify-save-link"
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="16"></line>
+                        <line x1="8" y1="12" x2="16" y2="12"></line>
+                      </svg>
+                      <span>Save on Spotify</span>
+                    </a>
+
+                    <div class="spotify-controls">
+                      <button type="button" id="sp-prev-btn" class="sp-ctrl-btn" aria-label="Previous track">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                          <path d="M6 6h2v12H6zm3.5 6 8.5 6V6z" />
+                        </svg>
+                      </button>
+
+                      <button type="button" id="sp-next-btn" class="sp-ctrl-btn" aria-label="Next track">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                          <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
+                        </svg>
+                      </button>
+
+                      <button type="button" id="sp-play-btn" class="sp-play-ring-btn" aria-label="Play preview">
+                        <svg class="sp-ring-svg" viewBox="0 0 44 44" aria-hidden="true">
+                          <circle cx="22" cy="22" r="19" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2.5" />
+                          <circle
+                            id="sp-progress-circle"
+                            cx="22"
+                            cy="22"
+                            r="19"
+                            fill="none"
+                            stroke="#ffffff"
+                            stroke-width="2.5"
+                            stroke-linecap="round"
+                            stroke-dasharray="119.38"
+                            stroke-dashoffset="119.38"
+                          />
+                        </svg>
+                        <svg id="sp-icon-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                          <path d="M8 5v14l11-7z" />
+                        </svg>
+                        <svg id="sp-icon-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="display: none" aria-hidden="true">
+                          <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <ol class="spotify-tracks">
+                  <li class="spotify-track is-active" data-track-idx="0" tabindex="0">
+                    <span class="spotify-track__idx">1</span>
+                    <div>
+                      <span class="spotify-track__name">Blinding Lights</span>
+                      <span class="spotify-track__sub">The Weeknd</span>
+                    </div>
+                    <span class="spotify-track__dur">03:20</span>
+                  </li>
+                  <li class="spotify-track" data-track-idx="1" tabindex="0">
+                    <span class="spotify-track__idx">2</span>
+                    <div>
+                      <span class="spotify-track__name">Starboy (feat. Daft Punk)</span>
+                      <span class="spotify-track__sub">The Weeknd</span>
+                    </div>
+                    <span class="spotify-track__dur">03:50</span>
+                  </li>
+                  <li class="spotify-track" data-track-idx="2" tabindex="0">
+                    <span class="spotify-track__idx">3</span>
+                    <div>
+                      <span class="spotify-track__name">Save Your Tears</span>
+                      <span class="spotify-track__sub">The Weeknd</span>
+                    </div>
+                    <span class="spotify-track__dur">03:35</span>
+                  </li>
+                  <li class="spotify-track" data-track-idx="3" tabindex="0">
+                    <span class="spotify-track__idx">4</span>
+                    <div>
+                      <span class="spotify-track__name">Die For You</span>
+                      <span class="spotify-track__sub">The Weeknd</span>
+                    </div>
+                    <span class="spotify-track__dur">04:20</span>
+                  </li>
+                  <li class="spotify-track" data-track-idx="4" tabindex="0">
+                    <span class="spotify-track__idx">5</span>
+                    <div>
+                      <span class="spotify-track__name">Call Out My Name</span>
+                      <span class="spotify-track__sub">The Weeknd</span>
+                    </div>
+                    <span class="spotify-track__dur">03:48</span>
+                  </li>
+                </ol>
+              </div>
             </div>
           </div>
         </div>
@@ -1752,6 +1867,6 @@
     </footer>
 
     <!-- Application Entry Module -->
-    <script type="module" src="assets/js/app.js?v=20261224k"></script>
+    <script type="module" src="assets/js/app.js?v=20261224r"></script>
   </body>
 </html>

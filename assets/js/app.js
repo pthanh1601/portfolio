@@ -512,7 +512,7 @@ function createSoundController() {
 }
 
 /* ==========================================================================
-   4. Interactive Playable Spotify Coding Playlist Widget ("CodingTime")
+   4. Custom Responsive Dark Spotify Player — Real The Weeknd Audio Previews
    ========================================================================== */
 function initCodingMusicPlayer() {
   const playBtn = document.getElementById('sp-play-btn');
@@ -520,247 +520,137 @@ function initCodingMusicPlayer() {
   const nextBtn = document.getElementById('sp-next-btn');
   const iconPlay = document.getElementById('sp-icon-play');
   const iconPause = document.getElementById('sp-icon-pause');
+  const coverImg = document.getElementById('sp-cover-img');
+  const nowPlayingEl = document.getElementById('sp-now-playing');
   const progressCircle = document.getElementById('sp-progress-circle');
   const trackRows = Array.from(document.querySelectorAll('.spotify-track'));
 
   if (!playBtn || !trackRows.length) return;
 
-  // 3 Melodic Chill Lo-Fi Coding Progression Tracks (playable instantly with zero ads/login!)
   const TRACKS = [
     {
-      durationSec: 297, // 04:57
-      tempoMs: 460,
-      chords: [
-        [261.63, 329.63, 392.0, 493.88], // Cmaj7
-        [220.0, 261.63, 329.63, 392.0],  // Am7
-        [174.61, 220.0, 261.63, 349.23], // Fmaj7
-        [196.0, 246.94, 293.66, 392.0]   // G6
-      ]
+      title: 'Blinding Lights',
+      artist: 'The Weeknd',
+      art: 'https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/03/e1/67/03e167d6-ee05-eb32-55e9-c5040f55a8bf/20UMGIM21166.rgb.jpg/300x300bb.jpg',
+      preview: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/1d/44/0d/1d440dbc-9832-08e6-080d-aa1e1bacf40c/mzaf_3600642016947675074.plus.aac.p.m4a'
     },
     {
-      durationSec: 295, // 04:55
-      tempoMs: 500,
-      chords: [
-        [293.66, 349.23, 440.0, 523.25], // Dm7
-        [196.0, 246.94, 329.63, 392.0],  // G13
-        [261.63, 329.63, 392.0, 493.88], // Cmaj7
-        [220.0, 277.18, 329.63, 415.3]   // A7
-      ]
+      title: 'Starboy (feat. Daft Punk)',
+      artist: 'The Weeknd',
+      art: 'https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/b5/92/bb/b592bb72-52e3-e756-9b26-9f56d08f47ab/16UMGIM67864.rgb.jpg/300x300bb.jpg',
+      preview: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/11/71/d6/1171d6ad-3c96-e027-2af6-58028426588c/mzaf_15137631797407745471.plus.aac.p.m4a'
     },
     {
-      durationSec: 275, // 04:35
-      tempoMs: 540,
-      chords: [
-        [233.08, 293.66, 349.23, 440.0], // Bbmaj7
-        [196.0, 233.08, 293.66, 349.23], // Gm7
-        [155.56, 196.0, 233.08, 293.66], // Ebmaj7
-        [174.61, 220.0, 261.63, 349.23]  // F7
-      ]
+      title: 'Save Your Tears',
+      artist: 'The Weeknd',
+      art: 'https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/83/3a/f7/833af71b-2e0c-3303-24f5-8f5c546c073b/20UMGIM21167.rgb.jpg/300x300bb.jpg',
+      preview: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/8b/38/17/8b3817e4-c0e9-7e02-2654-3e2ecee93603/mzaf_18415642125637540903.plus.aac.p.m4a'
+    },
+    {
+      title: 'Die For You',
+      artist: 'The Weeknd',
+      art: 'https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/e2/61/f8/e261f8c1-73db-9a7a-c89e-1068f19970e0/16UMGIM67863.rgb.jpg/300x300bb.jpg',
+      preview: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/50/50/1a/50501a86-bd74-e90d-8a56-68c9b5e6e7d6/mzaf_4588197682084244913.plus.aac.p.m4a'
+    },
+    {
+      title: 'Call Out My Name',
+      artist: 'The Weeknd',
+      art: 'https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/db/22/4e/db224ee0-b058-5d06-9a8c-fa10662bd58e/18UMGIM17205.rgb.jpg/300x300bb.jpg',
+      preview: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d5/0a/ca/d50aca46-f871-b774-077a-22cbb42df336/mzaf_7520446500958405524.plus.aac.p.m4a'
     }
   ];
 
+  const CIRCUMFERENCE = 2 * Math.PI * 19;
+  const audio = new Audio();
+  audio.preload = 'none';
+  audio.volume = 0.85;
+
   let activeIdx = 0;
   let isPlaying = false;
-  let elapsedSec = 18; // Starts with partial circular progress ring just like 313fae6e.jpg!
-  let audioCtx = null;
-  let stepTimer = null;
-  let stepCount = 0;
-  let rafId = 0;
-  let lastTick = 0;
+  let loadedIdx = -1;
 
-  const CIRCUMFERENCE = 2 * Math.PI * 19; // r = 19 -> ~119.38
-
-  function formatTime(sec) {
-    const s = Math.max(0, Math.floor(sec));
-    const m = Math.floor(s / 60);
-    const r = s % 60;
-    return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+  function setProgress(ratio) {
+    if (!progressCircle) return;
+    const clamped = Math.min(1, Math.max(0, ratio || 0));
+    progressCircle.style.strokeDashoffset = String(CIRCUMFERENCE * (1 - clamped));
   }
 
   function updateUI() {
+    const track = TRACKS[activeIdx];
+    if (coverImg && coverImg.src !== track.art) {
+      coverImg.src = track.art;
+      coverImg.alt = `${track.title} — ${track.artist}`;
+    }
+    if (nowPlayingEl) {
+      nowPlayingEl.textContent = isPlaying ? `Playing · ${track.title}` : 'The Weeknd · Spotify';
+    }
     if (iconPlay && iconPause) {
       iconPlay.style.display = isPlaying ? 'none' : 'block';
       iconPause.style.display = isPlaying ? 'block' : 'none';
     }
-    playBtn.setAttribute('aria-label', isPlaying ? 'Pause coding playlist' : 'Play coding playlist');
-
-    const total = TRACKS[activeIdx].durationSec;
-    const frac = Math.min(1, Math.max(0.06, elapsedSec / total));
-    if (progressCircle) {
-      progressCircle.style.strokeDasharray = `${CIRCUMFERENCE}`;
-      progressCircle.style.strokeDashoffset = `${CIRCUMFERENCE * (1 - frac)}`;
-    }
+    playBtn.setAttribute('aria-label', isPlaying ? 'Pause preview' : 'Play preview');
 
     trackRows.forEach((row, idx) => {
       const active = idx === activeIdx;
       row.classList.toggle('is-active', active);
-      const idxCell = row.querySelector('.spotify-track__idx');
-      const durCell = row.querySelector('.spotify-track__dur');
-      if (idxCell) {
-        idxCell.textContent = active && isPlaying ? '❚❚' : String(idx + 1);
-      }
-      if (durCell) {
-        durCell.textContent = active
-          ? formatTime(total - elapsedSec)
-          : formatTime(TRACKS[idx].durationSec);
-      }
+      const idxEl = row.querySelector('.spotify-track__idx');
+      if (idxEl) idxEl.textContent = active && isPlaying ? '❚❚' : String(idx + 1);
     });
   }
 
-  function playLoFiStep() {
-    if (!isPlaying) return;
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) return;
-    if (!audioCtx) audioCtx = new AudioContextClass();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-
+  function loadAndPlay(idx) {
+    activeIdx = (idx + TRACKS.length) % TRACKS.length;
     const track = TRACKS[activeIdx];
-    const now = audioCtx.currentTime;
-    const beatInBar = stepCount % 8;
-    const chord = track.chords[Math.floor(stepCount / 8) % track.chords.length];
-
-    // Warm Rhodes electric piano chord on beat 0 & gentle arpeggio notes
-    if (beatInBar === 0 || beatInBar === 3 || beatInBar === 6) {
-      const notes = beatInBar === 0 ? chord : [chord[(stepCount * 3) % chord.length] * 2];
-      notes.forEach((freq, nIdx) => {
-        const osc = audioCtx.createOscillator();
-        const filter = audioCtx.createBiquadFilter();
-        const gain = audioCtx.createGain();
-        osc.type = nIdx % 2 === 0 ? 'sine' : 'triangle';
-        osc.frequency.setValueAtTime(freq, now);
-
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(980, now);
-
-        const peak = beatInBar === 0 ? 0.045 : 0.024;
-        const decay = beatInBar === 0 ? 1.45 : 0.55;
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(peak, now + 0.025);
-        gain.gain.exponentialRampToValueAtTime(0.0008, now + decay);
-
-        osc.connect(filter);
-        filter.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + decay + 0.05);
-      });
+    if (loadedIdx !== activeIdx) {
+      audio.src = track.preview;
+      loadedIdx = activeIdx;
+      setProgress(0);
     }
-
-    // Soft lo-fi sub kick on beat 0 & 4
-    if (beatInBar === 0 || beatInBar === 4) {
-      const kick = audioCtx.createOscillator();
-      const kGain = audioCtx.createGain();
-      kick.type = 'sine';
-      kick.frequency.setValueAtTime(115, now);
-      kick.frequency.exponentialRampToValueAtTime(42, now + 0.12);
-      kGain.gain.setValueAtTime(0.085, now);
-      kGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-      kick.connect(kGain);
-      kGain.connect(audioCtx.destination);
-      kick.start(now);
-      kick.stop(now + 0.17);
-    }
-
-    // Gentle brushed snare/hat tick on beat 2 & 6
-    if (beatInBar === 2 || beatInBar === 6) {
-      const hat = audioCtx.createOscillator();
-      const hFilter = audioCtx.createBiquadFilter();
-      const hGain = audioCtx.createGain();
-      hat.type = 'square';
-      hat.frequency.setValueAtTime(620, now);
-      hFilter.type = 'highpass';
-      hFilter.frequency.setValueAtTime(1800, now);
-      hGain.gain.setValueAtTime(0.012, now);
-      hGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.055);
-      hat.connect(hFilter);
-      hFilter.connect(hGain);
-      hGain.connect(audioCtx.destination);
-      hat.start(now);
-      hat.stop(now + 0.06);
-    }
-
-    stepCount++;
-    stepTimer = setTimeout(playLoFiStep, track.tempoMs);
-  }
-
-  function tickProgress(now) {
-    if (!isPlaying) return;
-    const dt = (now - lastTick) / 1000;
-    lastTick = now;
-    elapsedSec += dt;
-    if (elapsedSec >= TRACKS[activeIdx].durationSec) {
-      activeIdx = (activeIdx + 1) % TRACKS.length;
-      elapsedSec = 0;
-      stepCount = 0;
-    }
-    updateUI();
-    rafId = requestAnimationFrame(tickProgress);
-  }
-
-  function startPlayback() {
-    if (isPlaying) return;
     isPlaying = true;
-    clearTimeout(stepTimer);
-    playLoFiStep();
-    lastTick = performance.now();
-    cancelAnimationFrame(rafId);
-    rafId = requestAnimationFrame(tickProgress);
     updateUI();
+    audio.play().catch(() => {
+      isPlaying = false;
+      updateUI();
+    });
   }
 
   function pausePlayback() {
+    audio.pause();
     isPlaying = false;
-    clearTimeout(stepTimer);
-    cancelAnimationFrame(rafId);
     updateUI();
   }
 
+  audio.addEventListener('timeupdate', () => {
+    if (audio.duration > 0) setProgress(audio.currentTime / audio.duration);
+  });
+
+  audio.addEventListener('ended', () => {
+    loadAndPlay(activeIdx + 1);
+  });
+
   playBtn.addEventListener('click', () => {
     if (isPlaying) pausePlayback();
-    else startPlayback();
+    else loadAndPlay(activeIdx);
   });
 
-  prevBtn?.addEventListener('click', () => {
-    activeIdx = (activeIdx - 1 + TRACKS.length) % TRACKS.length;
-    elapsedSec = 0;
-    stepCount = 0;
-    if (isPlaying) {
-      clearTimeout(stepTimer);
-      playLoFiStep();
-    }
-    updateUI();
-  });
-
-  nextBtn?.addEventListener('click', () => {
-    activeIdx = (activeIdx + 1) % TRACKS.length;
-    elapsedSec = 0;
-    stepCount = 0;
-    if (isPlaying) {
-      clearTimeout(stepTimer);
-      playLoFiStep();
-    }
-    updateUI();
-  });
+  prevBtn?.addEventListener('click', () => loadAndPlay(activeIdx - 1));
+  nextBtn?.addEventListener('click', () => loadAndPlay(activeIdx + 1));
 
   trackRows.forEach((row, idx) => {
-    row.addEventListener('click', () => {
-      if (activeIdx === idx && isPlaying) {
-        pausePlayback();
-      } else {
-        activeIdx = idx;
-        elapsedSec = 0;
-        stepCount = 0;
-        if (isPlaying) {
-          clearTimeout(stepTimer);
-          playLoFiStep();
-          updateUI();
-        } else {
-          startPlayback();
-        }
+    const activate = () => {
+      if (activeIdx === idx && isPlaying) pausePlayback();
+      else loadAndPlay(idx);
+    };
+    row.addEventListener('click', activate);
+    row.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        activate();
       }
     });
   });
 
+  setProgress(0);
   updateUI();
 }
 
