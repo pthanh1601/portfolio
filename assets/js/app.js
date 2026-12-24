@@ -1497,6 +1497,12 @@ function bootApp() {
       if (e.key === 'Escape' && !menuDrawer.hidden) setMenuOpen(false);
     });
 
+    // Automatically close mobile drawer when resizing up to tablet / desktop (> 680px)
+    const mobileNavMq = window.matchMedia('(max-width: 680px)');
+    mobileNavMq.addEventListener('change', (e) => {
+      if (!e.matches && !menuDrawer.hidden) setMenuOpen(false);
+    });
+
     // Sync active cyan dot in mobile drawer with current scrolled section
     const sectionEls = Array.from(document.querySelectorAll('main > section[id]'));
     const mobileSpy = new IntersectionObserver(

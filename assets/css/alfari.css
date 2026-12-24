@@ -3762,6 +3762,12 @@ textarea.form-control {
   display: none;
 }
 
+@media (min-width: 681px) {
+  .mobile-nav-drawer {
+    display: none !important;
+  }
+}
+
 @media (max-width: 680px) {
   .site-header {
     top: 0.75rem;
