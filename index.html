@@ -32,7 +32,7 @@
     />
 
     <!-- Main Portfolio Stylesheet -->
-    <link rel="stylesheet" href="assets/css/alfari.css?v=20261224z23" />
+    <link rel="stylesheet" href="assets/css/alfari.css?v=20261225d" />
 
     <!-- ES Module Import Map for Three.js -->
     <script type="importmap">
@@ -550,7 +550,7 @@
               role="button"
               tabindex="0"
               data-folder-tab="tab-projects"
-              aria-label="7 Projects — click to view all projects"
+              aria-label="9 Projects — click to view all projects"
             >
               <div class="glass-folder__back"></div>
               <svg
@@ -569,13 +569,13 @@
 
               <div class="glass-folder__papers" aria-hidden="true">
                 <div class="folder-paper folder-paper--back">
-                  <img src="assets/img/spotify.png" alt="" loading="lazy" />
+                  <img src="assets/img/happycorp-erp.png" alt="" loading="lazy" />
                 </div>
                 <div class="folder-paper folder-paper--mid">
-                  <img src="assets/img/erpngochien.png" alt="" loading="lazy" />
+                  <img src="assets/img/beta-ngochienpearl.png" alt="" loading="lazy" />
                 </div>
                 <div class="folder-paper folder-paper--front">
-                  <img src="assets/img/wallet app.png" alt="" loading="lazy" />
+                  <img src="assets/img/happycorp-pay.png" alt="" loading="lazy" />
                 </div>
               </div>
 
@@ -597,7 +597,7 @@
 
                 <div class="glass-folder__meta">
                   <div>
-                    <strong class="glass-folder__count">7</strong>
+                    <strong class="glass-folder__count">9</strong>
                     <span class="glass-folder__label">Projects</span>
                   </div>
                   <button
@@ -1090,26 +1090,144 @@
             <!-- TAB PANEL 1: PROJECTS -->
             <div role="tabpanel" aria-labelledby="tab-projects" class="tabpanel-slot">
               <div class="projects-grid">
-                <!-- 1. Wallet App -->
+                <!-- 1. HC PREMIUM — VIP Wallet & QR Loyalty App (App Store) -->
+                <article class="project-card">
+                  <div class="project-card__thumb">
+                    <img
+                      src="assets/img/happycorp-pay.png"
+                      alt="HC PREMIUM published iOS app — VIP membership card, QR point redemption, and biometric settings"
+                      loading="lazy"
+                    />
+                    <span class="project-card__date">2026 &bull; App Store</span>
+                  </div>
+                  <div class="project-card__tags">
+                    <span class="tech-pill">React Native</span>
+                    <span class="tech-pill">Expo 54</span>
+                    <span class="tech-pill">TypeScript</span>
+                    <span class="tech-pill">Firebase FCM</span>
+                  </div>
+                  <h3 class="project-card__title">HC PREMIUM — VIP Loyalty &amp; QR App</h3>
+                  <p class="project-card__excerpt">
+                    Production mobile membership &amp; HCpoint wallet published live on the Apple App Store.
+                    Features real-time QR POS invoice redemption, FaceID/TouchID biometrics, encrypted
+                    SecureStore sessions, and instant Firebase push approvals.
+                  </p>
+                  <div class="project-card__footer">
+                    <a
+                      href="https://apps.apple.com/vn/app/hc-premium/id6762961676"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="project-link"
+                    >
+                      <span>App Store</span>
+                      <span aria-hidden="true">&nearr;</span>
+                    </a>
+                    <button type="button" class="details-btn" data-project-id="happycorp_pay">
+                      <span>Details</span>
+                      <span aria-hidden="true">&rarr;</span>
+                    </button>
+                  </div>
+                </article>
+
+                <!-- 2. Ngoc Hien Pearl ERP v2 -->
+                <article class="project-card">
+                  <div class="project-card__thumb">
+                    <img
+                      src="assets/img/beta-ngochienpearl.png"
+                      alt="Ngoc Hien Pearl ERP v2 live production dashboard showing 10,775 monthly orders"
+                      loading="lazy"
+                    />
+                    <span class="project-card__date">2025 – 2026</span>
+                  </div>
+                  <div class="project-card__tags">
+                    <span class="tech-pill">PHP</span>
+                    <span class="tech-pill">MySQL</span>
+                    <span class="tech-pill">WebSocket</span>
+                    <span class="tech-pill">17 ERP Plugins</span>
+                  </div>
+                  <h3 class="project-card__title">Ngoc Hien Pearl ERP v2</h3>
+                  <p class="project-card__excerpt">
+                    Production multi-branch ERP processing 10,000+ monthly orders across 17 modular plugins:
+                    pearl crafting &amp; QA/QC inspection, barcode inventory traceability, tour driver dispatch,
+                    POS invoicing, HRM, and automated accounting exports.
+                  </p>
+                  <div class="project-card__footer">
+                    <a
+                      href="https://github.com/pthanh1601/beta.ngochienpearl.com"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="project-link"
+                    >
+                      <span>GitHub Repo</span>
+                      <span aria-hidden="true">&nearr;</span>
+                    </a>
+                    <button type="button" class="details-btn" data-project-id="ngochien_v2">
+                      <span>Details</span>
+                      <span aria-hidden="true">&rarr;</span>
+                    </button>
+                  </div>
+                </article>
+
+                <!-- 3. HappyCorp Multi-Branch ERP & Live POS -->
+                <article class="project-card">
+                  <div class="project-card__thumb">
+                    <img
+                      src="assets/img/happycorp-erp.png"
+                      alt="HappyCorp 5HPC Multi-Branch ERP and Live POS production dashboard"
+                      loading="lazy"
+                    />
+                    <span class="project-card__date">2025 – 2026</span>
+                  </div>
+                  <div class="project-card__tags">
+                    <span class="tech-pill">PHP</span>
+                    <span class="tech-pill">MySQL</span>
+                    <span class="tech-pill">WebSocket</span>
+                    <span class="tech-pill">Webhook &amp; FaceID</span>
+                  </div>
+                  <h3 class="project-card__title">HappyCorp Multi-Branch ERP &amp; POS</h3>
+                  <p class="project-card__excerpt">
+                    High-throughput hospitality ERP &amp; live POS featuring zone-based WebSocket kitchen/bar
+                    order &amp; return ticket printing, AI camera Face ID attendance via webhooks, VIP room
+                    billing, expiry-tracked inventory, and HC PREMIUM QR settlement.
+                  </p>
+                  <div class="project-card__footer">
+                    <a
+                      href="https://github.com/Jatbi/happycorp"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="project-link"
+                    >
+                      <span>GitHub Repo</span>
+                      <span aria-hidden="true">&nearr;</span>
+                    </a>
+                    <button type="button" class="details-btn" data-project-id="happycorp">
+                      <span>Details</span>
+                      <span aria-hidden="true">&rarr;</span>
+                    </button>
+                  </div>
+                </article>
+
+                <!-- 4. AI-Powered Wallet App -->
                 <article class="project-card">
                   <div class="project-card__thumb">
                     <img
                       src="assets/img/wallet app.png"
-                      alt="AI-Powered Wallet App dashboard"
+                      alt="AI-Powered Wallet App dashboard and Gemini RAG financial assistant"
                       loading="lazy"
                     />
                     <span class="project-card__date">Jan 2026</span>
                   </div>
                   <div class="project-card__tags">
-                    <span class="tech-pill">React</span>
+                    <span class="tech-pill">React Native</span>
                     <span class="tech-pill">Gemini AI + RAG</span>
                     <span class="tech-pill">Node.js</span>
                     <span class="tech-pill">PostgreSQL</span>
                   </div>
                   <h3 class="project-card__title">AI-Powered Wallet App</h3>
                   <p class="project-card__excerpt">
-                    Smart personal finance platform combining biometric FaceID/TouchID authentication with
-                    a Google Gemini RAG advisor, interactive category charts, and serverless PostgreSQL.
+                    Full-stack personal finance app integrating Google Gemini RAG to answer natural-language
+                    spending queries over live Serverless PostgreSQL data, backed by Clerk auth, FaceID/TouchID,
+                    and interactive cash-flow analytics.
                   </p>
                   <div class="project-card__footer">
                     <a
@@ -1128,45 +1246,7 @@
                   </div>
                 </article>
 
-                <!-- 2. ERP Ngoc Hien Pearl Phu Quoc -->
-                <article class="project-card">
-                  <div class="project-card__thumb">
-                    <img
-                      src="assets/img/erpngochien.png"
-                      alt="ERP Ngoc Hien Pearl Phu Quoc analytics dashboard"
-                      loading="lazy"
-                    />
-                    <span class="project-card__date">Jun 2025</span>
-                  </div>
-                  <div class="project-card__tags">
-                    <span class="tech-pill">PHP</span>
-                    <span class="tech-pill">SQL</span>
-                    <span class="tech-pill">Real-Time KPIs</span>
-                    <span class="tech-pill">Enterprise ERP</span>
-                  </div>
-                  <h3 class="project-card__title">ERP Ngoc Hien Pearl Phu Quoc</h3>
-                  <p class="project-card__excerpt">
-                    Data-driven multi-branch ERP centralizing CRM, Accounting, Crafting/Manufacturing, HR,
-                    Warehouse, and real-time financial KPI dashboards.
-                  </p>
-                  <div class="project-card__footer">
-                    <a
-                      href="https://github.com/pthanh1601/NGOCHIENNEW"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="project-link"
-                    >
-                      <span>GitHub Repo</span>
-                      <span aria-hidden="true">&nearr;</span>
-                    </a>
-                    <button type="button" class="details-btn" data-project-id="erp">
-                      <span>Details</span>
-                      <span aria-hidden="true">&rarr;</span>
-                    </button>
-                  </div>
-                </article>
-
-                <!-- 3. Spotify Web -->
+                <!-- 5. Spotify Web Platform -->
                 <article class="project-card">
                   <div class="project-card__thumb">
                     <img
@@ -1180,12 +1260,13 @@
                     <span class="tech-pill">React</span>
                     <span class="tech-pill">Python Django</span>
                     <span class="tech-pill">OAuth2 &amp; 2FA</span>
-                    <span class="tech-pill">AI Playlists</span>
+                    <span class="tech-pill">WebSockets</span>
                   </div>
                   <h3 class="project-card__title">Spotify Web Platform</h3>
                   <p class="project-card__excerpt">
-                    Full-stack music web platform featuring OAuth2 + Google Authenticator 2FA, AI smart
-                    playlist generation, dynamic Spotify CRUD, and real-time P2P listener chat.
+                    Full-stack music streaming &amp; social platform built with React and Django REST,
+                    featuring OAuth2 + TOTP 2FA authentication, AI-curated playlist generation, Spotify API
+                    CRUD, and real-time WebSocket peer-to-peer chat.
                   </p>
                   <div class="project-card__footer">
                     <a
@@ -1204,7 +1285,7 @@
                   </div>
                 </article>
 
-                <!-- 4. Polyp Analysis Model (FPN) -->
+                <!-- 6. Polyp Analysis Model (FPN) -->
                 <article class="project-card">
                   <div class="project-card__thumb">
                     <img
@@ -1221,8 +1302,9 @@
                   </div>
                   <h3 class="project-card__title">Polyp Analysis Model (FPN)</h3>
                   <p class="project-card__excerpt">
-                    Deep learning medical imaging pipeline trained in Python using a Feature Pyramid Network
-                    (FPN) to analyze and segment polyp regions across datasets.
+                    End-to-end medical computer vision pipeline using a Feature Pyramid Network (FPN) for
+                    multi-scale endoscopic polyp segmentation, complete with augmentation, Dice/IoU loss
+                    tuning, and visual mask benchmarking.
                   </p>
                   <div class="project-card__footer">
                     <a
@@ -1241,7 +1323,7 @@
                   </div>
                 </article>
 
-                <!-- 5. Clothing Store Management -->
+                <!-- 7. Clothing Store Management -->
                 <article class="project-card">
                   <div class="project-card__thumb">
                     <img
@@ -1254,12 +1336,13 @@
                   <div class="project-card__tags">
                     <span class="tech-pill">Java</span>
                     <span class="tech-pill">SQL</span>
-                    <span class="tech-pill">POS &amp; Inventory</span>
+                    <span class="tech-pill">3-Layer Architecture</span>
                   </div>
                   <h3 class="project-card__title">Clothing Store Management</h3>
                   <p class="project-card__excerpt">
-                    Retail store management suite enabling owners to oversee product inventory, employee
-                    accounts, customer invoicing, and revenue analytics.
+                    Layered Java desktop ERP for fashion retail combining SKU/size-variant stock tracking,
+                    barcode POS billing with printable invoices, role-based staff control, and automated
+                    revenue &amp; profit reporting.
                   </p>
                   <div class="project-card__footer">
                     <a
@@ -1278,7 +1361,7 @@
                   </div>
                 </article>
 
-                <!-- 6. Human Resource Management -->
+                <!-- 8. Human Resource Management -->
                 <article class="project-card">
                   <div class="project-card__thumb">
                     <img
@@ -1295,8 +1378,9 @@
                   </div>
                   <h3 class="project-card__title">Human Resource Management</h3>
                   <p class="project-card__excerpt">
-                    HR management software handling employee profiles, attendance tracking, automated
-                    monthly salary calculation, and extensible role permissions.
+                    Enterprise Java HRM system managing employee lifecycles, departmental hierarchies,
+                    attendance logs, automated salary/allowance payroll computation, and modular RBAC
+                    access control.
                   </p>
                   <div class="project-card__footer">
                     <a
@@ -1315,7 +1399,7 @@
                   </div>
                 </article>
 
-                <!-- 7. Lipstick E-Commerce Website -->
+                <!-- 9. Lipstick E-Commerce Website -->
                 <article class="project-card">
                   <div class="project-card__thumb">
                     <img
@@ -1328,12 +1412,13 @@
                   <div class="project-card__tags">
                     <span class="tech-pill">HTML5</span>
                     <span class="tech-pill">CSS3</span>
-                    <span class="tech-pill">JavaScript</span>
+                    <span class="tech-pill">Vanilla JavaScript</span>
                   </div>
                   <h3 class="project-card__title">Lipstick E-Commerce Store</h3>
                   <p class="project-card__excerpt">
-                    Responsive cosmetics online storefront built with pure HTML, CSS, and JavaScript
-                    featuring catalog browsing, persistent LocalStorage cart, and checkout flow.
+                    Zero-framework responsive e-commerce storefront built in pure HTML5, CSS3, and modular
+                    Vanilla JavaScript with dynamic filtering, shade quick-view, persistent LocalStorage
+                    cart state, and validated checkout.
                   </p>
                   <div class="project-card__footer">
                     <a
@@ -2046,7 +2131,34 @@
             <div class="border-glow-inner">
               <div class="project-detail-preview has-image">
                 <img id="dialog-img" src="" alt="" />
+                <button
+                  type="button"
+                  id="dialog-prev"
+                  class="dialog-gallery-nav dialog-gallery-nav--prev"
+                  aria-label="Previous screenshot"
+                  hidden
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  id="dialog-next"
+                  class="dialog-gallery-nav dialog-gallery-nav--next"
+                  aria-label="Next screenshot"
+                  hidden
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                  </svg>
+                </button>
               </div>
+              <div id="dialog-gallery-bar" class="dialog-gallery-bar" hidden>
+                <span id="dialog-caption" class="dialog-gallery-caption"></span>
+                <span id="dialog-counter" class="dialog-gallery-counter"></span>
+              </div>
+              <div id="dialog-thumbs" class="dialog-thumbs" role="tablist" aria-label="Project screenshots" hidden></div>
             </div>
           </div>
         </div>
@@ -2064,6 +2176,6 @@
     </footer>
 
     <!-- Application Entry Module -->
-    <script type="module" src="assets/js/app.js?v=20261224z23"></script>
+    <script type="module" src="assets/js/app.js?v=20261225d"></script>
   </body>
 </html>

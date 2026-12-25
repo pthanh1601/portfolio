@@ -913,36 +913,92 @@ function initShowcaseTabsAndFolders(onTabSound) {
    8. Project Details Modal (<dialog>)
    ========================================================================== */
 const PROJECTS_DATA = {
-  erp: {
-    title: 'ERP Ngoc Hien Pearl Phu Quoc',
-    date: 'Jun 2025',
-    image: 'assets/img/erpngochien.png',
-    tags: ['PHP', 'SQL', 'Real-Time Analytics', 'Modular ERP'],
-    repoLabel: 'View on GitHub',
-    repoUrl: 'https://github.com/pthanh1601/NGOCHIENNEW',
+  happycorp_pay: {
+    title: 'HC PREMIUM — VIP Loyalty & QR Payment App',
+    date: '2026 • Published on Apple App Store',
+    image: 'assets/img/happycorp-pay.png',
+    gallery: [
+      { src: 'assets/img/happycorp-pay.png', label: 'App Overview — VIP Card, QR Scanner & Settings' },
+      { src: 'assets/img/gallery/hcpay-wallet.png', label: 'Digital VIP Card & HCpoint Ledger' },
+      { src: 'assets/img/gallery/hcpay-qr.png', label: 'Live QR POS Point Redemption Scanner' },
+      { src: 'assets/img/gallery/hcpay-alerts.png', label: 'Real-Time Push Invoice Approvals' },
+      { src: 'assets/img/gallery/hcpay-settings.png', label: 'Biometrics, Dark Mode & VI/EN Settings' }
+    ],
+    tags: ['React Native', 'Expo', 'TypeScript', 'Firebase', 'QR Payment', 'Biometrics'],
+    repoLabel: 'View on App Store',
+    repoUrl: 'https://apps.apple.com/vn/app/hc-premium/id6762961676',
     summary:
-      'Developed a comprehensive, data-driven ERP solution designed to streamline operations for retail and manufacturing businesses. The system centralizes management across multiple departments, providing real-time visibility into business health.',
+      'Production cross-platform VIP membership wallet and HCpoint loyalty app engineered with React Native (0.81), Expo 54, and TypeScript, and shipped live to the Apple App Store for the HC PREMIUM / HappyCorp ecosystem. Connects directly to the multi-branch POS backend to deliver instant cashless QR billing, real-time point approvals, and hardware-backed biometric security.',
     features: [
-      'Interactive Analytics Dashboard: Engineered a real-time tracking interface for key performance indicators (KPIs) including monthly revenue, order volume, and daily invoice counts.',
-      'Multi-Branch Proposals & Finance: Enabled multi-branch enterprises to maintain granular oversight of financial progress and cash flow across all locations.',
-      'Modular Architecture: Integrated specialized modules for CRM, Accounting, Manufacturing (Crafting), Human Resources, and Warehouse Management within a unified ecosystem.',
-      'Backend Optimization: Refined SQL database queries to handle complex multi-criteria filtering and ensure high-precision data summation for financial reporting.'
+      'End-to-End Production Mobile Release: Owned architecture, native iOS/Android configuration (EAS Build, Firebase config plugins, APNs entitlements), and Apple App Store deployment for real VIP members.',
+      'Digital VIP Card & HCpoint Ledger: Built a luxury dark/gold membership card experience with privacy balance masking, real-time point balance updates, and multi-filter transaction history (earned, redeemed, and date ranges).',
+      'Live QR POS Settlement & Biometric Auth: Integrated Expo Camera with custom zoom/framing overlays to scan live POS room invoices, paired with FaceID/TouchID (Expo Local Authentication) and encrypted Expo SecureStore token storage.',
+      'Real-Time Push Approval Workflow: Powered by React Native Firebase Messaging (FCM) and APNs so members receive instant invoice confirmation alerts and approve HCpoint deductions in one tap.',
+      'Adaptive Theme & Bilingual Localization: Engineered full Dark/Light mode support, seamless Vietnamese / English (VI/EN) switching, and multi-branch lounge discovery using React Navigation 7.'
+    ]
+  },
+  ngochien_v2: {
+    title: 'Ngoc Hien Pearl ERP v2',
+    date: '2025 – 2026 • Live Production ERP',
+    image: 'assets/img/beta-ngochienpearl.png',
+    gallery: [
+      { src: 'assets/img/beta-ngochienpearl.png', label: 'Executive Dashboard (10,775 Monthly Orders)' },
+      { src: 'assets/img/gallery/ngochien-proposal.png', label: 'Proposals & Cash Flow Approval (2,937 Proposals)' },
+      { src: 'assets/img/gallery/ngochien-warehouse.png', label: 'Finished Goods Warehouse & SKU Inventory' },
+      { src: 'assets/img/gallery/ngochien-crafting.png', label: 'Pearl & Gold Crafting Workshop Inventory' },
+      { src: 'assets/img/gallery/ngochien-hrm.png', label: 'HRM Proposals, Payroll & Workforce Management' }
+    ],
+    tags: ['PHP', 'MySQL', 'WebSocket', 'Bootstrap', 'PhpSpreadsheet', 'Barcode POS'],
+    repoLabel: 'View on GitHub',
+    repoUrl: 'https://github.com/pthanh1601/beta.ngochienpearl.com',
+    summary:
+      'Production-grade modular Enterprise Resource Planning (ERP) platform engineered for Ngoc Hien Pearl Phu Quoc on PHP (eclo/app + Medoo + MySQL), actively processing 10,000+ monthly orders across showrooms, pearl crafting workshops, and tour logistics. Replaced fragmented spreadsheets with a unified 17-plugin architecture featuring real-time WebSocket synchronization.',
+    features: [
+      '17-Plugin Modular Enterprise Architecture: Designed and maintained decoupled domain plugins spanning Pearl Crafting & Drilling, QA/QC Inspection, Finished Goods & Raw Material Warehouses, Multi-Store POS, Accountants, HRM, Recruitment, Training, Purchases, and Proposals.',
+      'End-to-End Pearl Traceability & Barcode Scanning: Integrated Picqer Barcode Generator and rapid handheld/webcam scanning to track raw pearl lots through drilling, jewelry mounting, QA/QC sign-off, and showroom stock thresholds.',
+      'Executive Real-Time Analytics & Calendar KPIs: Built live daily/weekly/monthly order calendars, revenue telemetry, and low-stock warning buckets (finished goods vs. raw materials) backed by optimized multi-table SQL aggregations.',
+      'Tour & Driver Dispatch Operations: Automated daily visitor group scheduling, tour guide commission tracking, and showroom intake to handle high-volume tourism peaks in Phu Quoc.',
+      'High-Precision Accounting & Excel Pipelines: Implemented multi-branch debt reconciliation, approval workflows, and automated PhpSpreadsheet financial exports.'
+    ]
+  },
+  happycorp: {
+    title: 'HappyCorp Multi-Branch ERP & Live POS',
+    date: '2025 – 2026 • Hospitality Operations Suite',
+    image: 'assets/img/happycorp-erp.png',
+    gallery: [
+      { src: 'assets/img/happycorp-erp.png', label: 'Multi-Branch Executive Dashboard & Stock Alerts' },
+      { src: 'assets/img/gallery/happycorp-pos.png', label: 'Live VIP Room & Lounge Floor Map POS' },
+      { src: 'assets/img/gallery/happycorp-proposal.png', label: 'Multi-Tier Financial Proposals (5,676 Entries)' },
+      { src: 'assets/img/gallery/happycorp-warehouse.png', label: 'Warehouse Purchasing & Stock Intake' },
+      { src: 'assets/img/gallery/happycorp-hrm.png', label: 'HRM Employee Profiles & Branch Roster' }
+    ],
+    tags: ['PHP', 'MySQL', 'WebSocket', 'Webhook & FaceID', 'Firebase', 'Web Push', 'Bootstrap'],
+    repoLabel: 'View on GitHub',
+    repoUrl: 'https://github.com/Jatbi/happycorp',
+    summary:
+      'Full-scale multi-branch hospitality ERP and live Point-of-Sale system built on PHP (eclo/app + MySQL) for the HappyCorp (5HPC) entertainment and lounge network. Bridges hardware and software in real time — from zone-based WebSocket kitchen/bar ticket printing and AI camera Face ID attendance webhooks to VIP room POS billing and HC PREMIUM mobile wallet settlements.',
+    features: [
+      'Zone-Based Kitchen & Bar Printing via WebSocket: When room staff tap Order (Gọi món) or Return (Trả món), items are automatically grouped by printer zone/category, delta-calculated for reprints, and dispatched over WebSocket directly to the corresponding kitchen and bar floor printers.',
+      'AI Camera Face ID Attendance via Webhooks: Integrated hardware AI cameras with HRM profiles (face enrollment via camera API) and a dedicated Webhook ingestion pipeline with confidence-threshold validation and shift-window deduplication to automate staff check-in/check-out logs.',
+      'Live WebSocket VIP Room & Table POS: Engineered real-time floor state synchronization for active VIP rooms, guest counts, running tabs, room transfers, menu modifiers, and split/cashless checkouts across cashier terminals.',
+      'Cross-Platform HC PREMIUM QR Integration: Built secure partner API endpoints, Firebase Admin SDK, APNs, and Web Push notification pipelines that push live POS bills directly to customers’ HC PREMIUM mobile app for instant HCpoint redemption.',
+      'Treasury, Inventory & High-Speed Reporting: Centralized VIP cash-cards, multi-tier expenditure proposals (5,676+ entries), expiry-monitored inventory (240,000+ units), and OpenSpout/PhpSpreadsheet executive exports.'
     ]
   },
   wallet: {
     title: 'AI-Powered Wallet App',
     date: 'Jan 2026',
     image: 'assets/img/wallet app.png',
-    tags: ['React', 'Node.js', 'PostgreSQL (Neon)', 'Gemini AI + RAG', 'Clerk'],
+    tags: ['React Native', 'Node.js', 'PostgreSQL (Neon)', 'Gemini AI + RAG', 'Clerk'],
     repoLabel: 'View on GitHub',
     repoUrl: 'https://github.com/pthanh1601/wallet-app',
     summary:
-      'Developed a smart, AI-powered personal finance management application designed to help users track income, expenses, and gain actionable insights into their financial health with biometric authentication and Generative AI.',
+      'Intelligent full-stack personal finance mobile application combining Retrieval-Augmented Generation (RAG) with real-time expense tracking. Enables users to log income/expenses effortlessly and converse naturally with an AI financial advisor grounded in their own live transaction history.',
     features: [
-      'AI-Driven Financial Assistant: Integrated Google Gemini API with RAG (Retrieval-Augmented Generation) to analyze real-time transaction data and chat naturally for spending insights.',
-      'Interactive Visualization & Reporting: Engineered dashboards featuring interactive Pie Charts for category breakdowns and a Calendar view for daily transaction tracking.',
-      'Robust Security Ecosystem: Implemented Clerk identity management and Expo Local Authentication for biometric access (FaceID / TouchID).',
-      'Full-Stack Optimization: Built a scalable RESTful API using Node.js and Serverless PostgreSQL supporting i18n and real-time data sync.'
+      'Gemini AI Financial Advisor with RAG: Engineered a context-injection pipeline connecting Google Gemini API to live user transaction records, delivering accurate answers on spending anomalies, category trends, and monthly budgets.',
+      'Interactive Visual Analytics & Calendar Ledger: Built responsive category breakdown charts, daily transaction calendars, and instant search/filtering so users can audit cash flow at a glance.',
+      'Defense-in-Depth Authentication: Integrated Clerk identity management with Expo Local Authentication (FaceID / TouchID) to protect sensitive financial balances on-device.',
+      'Scalable Serverless Backend: Architected a clean Node.js REST API backed by Serverless Neon PostgreSQL with parameterized queries, multi-language support (i18n), and optimistic UI state updates.'
     ]
   },
   spotify: {
@@ -953,13 +1009,13 @@ const PROJECTS_DATA = {
     repoLabel: 'View on GitHub',
     repoUrl: 'https://github.com/pthanh1601/spotify',
     summary:
-      'Full-stack music streaming and community web application built with React and Python Django, featuring AI-generated smart playlists, 2FA security, and real-time peer-to-peer chat.',
+      'Full-stack music streaming and social discovery web application engineered with React and Python Django. Demonstrates production-grade authentication security, third-party API orchestration, AI recommendation logic, and real-time bidirectional messaging.',
     features: [
-      'Robust User Authentication: Implemented secure OAuth2 social logins (Google & Facebook) paired with Two-Factor Authentication (2FA) via Google Authenticator.',
-      'Dynamic Playlist Management: Engineered a personalized CRUD system allowing users to create, update, and manage playlists integrated with Spotify APIs.',
-      'AI-Powered Playlist Generation: Leveraged behavioral analysis to automatically generate smart playlists tailored to individual musical tastes.',
-      'Real-Time Peer-to-Peer Messaging: Built an instant messaging module enabling listeners to chat directly inside the platform.',
-      'High-Performance Responsive UI: Delivered a fluid component-based React interface across desktop and mobile devices.'
+      'Enterprise-Grade Auth (OAuth2 + TOTP 2FA): Implemented federated social login (Google & Facebook OAuth2) hardened with Time-based One-Time Password (2FA) via Google Authenticator.',
+      'AI-Curated Smart Playlist Engine: Built behavioral listening analysis that dynamically generates personalized playlists based on mood, genre affinity, and playback history.',
+      'Full Spotify API CRUD & Playback Sync: Engineered resilient token refresh and playlist management flows allowing users to create, reorder, and share collections seamlessly.',
+      'Real-Time Peer-to-Peer Listener Chat: Built a WebSocket-powered messaging module enabling friends to share tracks and chat live without interrupting audio playback.',
+      'Component-Driven Responsive Frontend: Crafted a low-latency React SPA with clean state management and adaptive layouts across desktop and mobile viewports.'
     ]
   },
   polyp: {
@@ -970,11 +1026,11 @@ const PROJECTS_DATA = {
     repoLabel: 'View on Kaggle',
     repoUrl: 'https://www.kaggle.com/code/pthanh1601/polyp/edit',
     summary:
-      'Medical computer-vision model built in Python utilizing a Feature Pyramid Network (FPN) architecture trained on endoscopic datasets to detect and segment polyp regions.',
+      'Medical computer vision research project implementing a Feature Pyramid Network (FPN) semantic segmentation pipeline in Python to detect and delineate colorectal polyps from endoscopic imagery — addressing multi-scale lesion variance and low-contrast mucosal boundaries.',
     features: [
-      'End-to-End Python Pipeline: Data preprocessing, augmentation, mask loading, and training workflow implemented in Python on Kaggle.',
-      'Feature Pyramid Network (FPN): Multi-scale feature extraction to localize polyp regions across varying sizes.',
-      'Visual Mask Evaluation: Side-by-side ground truth vs. predicted segmentation comparison for iterative model refinement.'
+      'Multi-Scale Feature Pyramid Network (FPN): Leveraged top-down lateral feature fusion to accurately localize both tiny flat polyps and large irregular lesions across varying resolutions.',
+      'Reproducible End-to-End Training Pipeline: Engineered image normalization, geometric/photometric data augmentation, synchronized mask loading, and GPU-accelerated training on Kaggle.',
+      'Quantitative & Visual Mask Diagnostics: Evaluated segmentation quality using overlap metrics (Dice / IoU) paired with side-by-side Ground Truth vs. Predicted mask visualizations for iterative error analysis.'
     ]
   },
   clothing: {
@@ -985,12 +1041,12 @@ const PROJECTS_DATA = {
     repoLabel: 'View on GitHub',
     repoUrl: 'https://github.com/pthanh1601/HTQLBanHang_QuanAo',
     summary:
-      'Comprehensive retail management software built in Java to help clothing store owners streamline daily sales, inventory, staffing, and revenue analytics.',
+      'Comprehensive 3-layer Java desktop retail management suite engineered for apparel stores to unify SKU variant inventory, point-of-sale billing, staff permissions, and financial reporting in a single reliable SQL-backed application.',
     features: [
-      'Product & Inventory Control: Categorized catalog management with size/variant stock tracking.',
-      'POS & Invoice Generation: Fast billing workflow with printable invoice history.',
-      'Employee & Role Management: Staff account permissions and shift oversight.',
-      'Revenue Statistics: Visual financial summaries to monitor store performance.'
+      'Clean 3-Layer OOP Architecture (GUI – BUS – DAO): Enforced strict separation between UI views, business validation rules, and parameterized SQL data access for long-term maintainability.',
+      'Variant-Aware Inventory Control: Managed multi-category apparel catalogs with size, color, supplier tracking, and automatic stock deduction upon sale.',
+      'Fast POS Billing & Invoice Archiving: Streamlined checkout with discount calculations, customer lookup, and printable invoice history.',
+      'Role-Based Staff & Revenue Analytics: Built granular manager/cashier permissions alongside date-range revenue and top-selling product dashboards.'
     ]
   },
   hrm: {
@@ -1001,11 +1057,11 @@ const PROJECTS_DATA = {
     repoLabel: 'View on GitHub',
     repoUrl: 'https://github.com/pthanh1601/quanlynhansu',
     summary:
-      'Enterprise Human Resource Management software built with Java featuring employee records, attendance tracking, automated payroll calculation, and flexible permission controls.',
+      'Structured Human Resource Management desktop platform built with Java and relational SQL to automate employee lifecycle administration, attendance reconciliation, monthly payroll calculation, and modular role-based access control.',
     features: [
-      'Employee Lifecycle Records: Centralized departmental, contract, and profile management.',
-      'Attendance & Automated Payroll: Calculates monthly salaries accurately from attendance logs and allowances.',
-      'Extensible RBAC Permissions: Granular role-based access settings engineered for easy future module expansion.'
+      'Centralized Employee & Department Directory: Full CRUD lifecycle for personnel profiles, employment contracts, job grades, and organizational units.',
+      'Automated Attendance-to-Payroll Engine: Computes net monthly salaries accurately from attendance logs, overtime hours, allowances, and deductions — eliminating manual calculation errors.',
+      'Extensible RBAC Permission Matrix: Architected dynamic role-to-feature permission tables so administrators can assign granular read/write access as new HR modules are added.'
     ]
   },
   lipstick: {
@@ -1016,20 +1072,26 @@ const PROJECTS_DATA = {
     repoLabel: 'View on GitHub',
     repoUrl: 'https://github.com/pthanh1601/Lipstick-Selling-Website-main',
     summary:
-      'Clean, responsive cosmetics e-commerce storefront built from scratch with HTML, CSS, and vanilla JavaScript featuring persistent cart management and checkout flows.',
+      'Modern, responsive cosmetics e-commerce storefront engineered from first principles with semantic HTML5, CSS3, and modular Vanilla JavaScript — proving strong mastery of core web fundamentals without relying on heavy frontend frameworks.',
     features: [
-      'Product Discovery & Filtering: Dynamic catalog rendering and detailed product quick-views.',
-      'Persistent Shopping Cart: Add, update quantities, and checkout backed by structured LocalStorage state.',
-      'Responsive Storefront UI: Smooth layout tailored for both desktop and mobile shoppers.'
+      'Dynamic Catalog & Shade Discovery: Client-side product filtering, search, sorting, and interactive product quick-view modals.',
+      'Persistent Cart & Checkout State Machine: Built add/remove, quantity validation, live subtotal computation, and order confirmation persisted reliably via browser LocalStorage.',
+      'Mobile-First Responsive Design: Hand-crafted CSS Grid/Flexbox layouts delivering smooth browsing across desktop, tablet, and mobile screens.'
     ]
   }
 };
 
 const TECH_ICON_MAP = {
   React: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg',
+  'React Native': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg',
+  TypeScript: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg',
+  Expo: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg',
+  Firebase: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/firebase/firebase-original.svg',
+  Bootstrap: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/bootstrap/bootstrap-original.svg',
   'Node.js': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg',
   PostgreSQL: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg',
   'Neon PostgreSQL': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg',
+  'PostgreSQL (Neon)': 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg',
   PHP: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/php/php-original.svg',
   SQL: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mysql/mysql-original-wordmark.svg',
   MySQL: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mysql/mysql-original-wordmark.svg',
@@ -1056,6 +1118,47 @@ function initProjectModal() {
   const repoEl = document.getElementById('dialog-repo');
   const closeBtn = document.getElementById('dialog-close');
   const previewGlow = document.getElementById('dialog-preview-glow');
+  const prevBtn = document.getElementById('dialog-prev');
+  const nextBtn = document.getElementById('dialog-next');
+  const galleryBar = document.getElementById('dialog-gallery-bar');
+  const captionEl = document.getElementById('dialog-caption');
+  const counterEl = document.getElementById('dialog-counter');
+  const thumbsEl = document.getElementById('dialog-thumbs');
+
+  let activeGallery = [];
+  let activeSlide = 0;
+
+  function renderGallerySlide(index) {
+    if (!activeGallery.length) return;
+    activeSlide = (index + activeGallery.length) % activeGallery.length;
+    const item = activeGallery[activeSlide];
+    imgEl.src = item.src;
+    imgEl.alt = item.label || titleEl.textContent;
+    if (captionEl) captionEl.textContent = item.label || '';
+    if (counterEl) counterEl.textContent = `${activeSlide + 1} / ${activeGallery.length}`;
+    if (thumbsEl) {
+      Array.from(thumbsEl.children).forEach((btn, idx) => {
+        const isCurrent = idx === activeSlide;
+        btn.classList.toggle('is-active', isCurrent);
+        btn.setAttribute('aria-selected', isCurrent ? 'true' : 'false');
+        if (isCurrent) btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+      });
+    }
+  }
+
+  prevBtn?.addEventListener('click', () => renderGallerySlide(activeSlide - 1));
+  nextBtn?.addEventListener('click', () => renderGallerySlide(activeSlide + 1));
+
+  dialog.addEventListener('keydown', (e) => {
+    if (!dialog.open || activeGallery.length <= 1) return;
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      renderGallerySlide(activeSlide - 1);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      renderGallerySlide(activeSlide + 1);
+    }
+  });
 
   // Exact Alfari pointer-following hue-shifting glow for tech chips (desktop fine pointer only)
   const onDetailPointerMove = (e) => {
@@ -1126,11 +1229,41 @@ function initProjectModal() {
       titleEl.textContent = data.title;
       if (crumbEl) crumbEl.textContent = data.title;
       dateEl.textContent = data.date;
-      imgEl.src = data.image;
-      imgEl.alt = `${data.title} preview screenshot`;
       descEl.textContent = data.summary;
       repoEl.href = data.repoUrl;
       repoEl.querySelector('span').textContent = data.repoLabel;
+
+      activeGallery =
+        Array.isArray(data.gallery) && data.gallery.length > 0
+          ? data.gallery
+          : [{ src: data.image, label: `${data.title} preview screenshot` }];
+      const hasMulti = activeGallery.length > 1;
+      if (prevBtn) prevBtn.hidden = !hasMulti;
+      if (nextBtn) nextBtn.hidden = !hasMulti;
+      if (galleryBar) galleryBar.hidden = !hasMulti;
+      if (thumbsEl) {
+        thumbsEl.hidden = !hasMulti;
+        thumbsEl.replaceChildren(
+          ...(hasMulti
+            ? activeGallery.map((item, idx) => {
+                const thumbBtn = document.createElement('button');
+                thumbBtn.type = 'button';
+                thumbBtn.className = 'dialog-thumb';
+                thumbBtn.setAttribute('role', 'tab');
+                thumbBtn.setAttribute('aria-label', item.label);
+                thumbBtn.title = item.label;
+                const tImg = document.createElement('img');
+                tImg.src = item.src;
+                tImg.alt = '';
+                tImg.loading = 'lazy';
+                thumbBtn.appendChild(tImg);
+                thumbBtn.addEventListener('click', () => renderGallerySlide(idx));
+                return thumbBtn;
+              })
+            : [])
+        );
+      }
+      renderGallerySlide(0);
 
       tagsEl.replaceChildren(
         ...data.tags.map((tag) => {
